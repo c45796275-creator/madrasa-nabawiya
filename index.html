@@ -19,7 +19,9 @@ h2{color:#0756a5}
 .number{font-size:27px;color:#0756a5;font-weight:bold;margin-top:10px}
 section{background:white;padding:20px;border-radius:12px;margin-top:20px}
 footer{text-align:center;padding:25px;color:#667}
-</style>
+#loginBox{max-width:420px;margin:25px auto;background:white;padding:22px;border-radius:12px;box-shadow:0 2px 9px #dce5f2}
+#loginBox input{width:100%;padding:12px;margin:8px 0;border:1px solid #ccd5e0;border-radius:7px}
+#loginBox button{width:100%;padding:12px;background:#0756a5;color:white;border:0;border-radius:7px;font-size:16px}</style>
 </head>
 <body>
 <header>
@@ -33,7 +35,13 @@ footer{text-align:center;padding:25px;color:#667}
 <a href="#fees">ክፍያ</a>
 <a href="#reports">ሪፖርት</a>
 </nav>
-<main id="home">
+<main id="home"><div id="loginBox">
+<h2>ወደ ሲስተሙ ግባ</h2>
+<input id="email" type="email" placeholder="Email" required>
+<input id="password" type="password" placeholder="የይለፍ ቃል" required>
+<button onclick="login()">ግባ</button>
+<p id="message"></p>
+</div>
 <h2>እንኳን ወደ ሲስተማችን በደህና መጡ</h2>
 <p>مرحباً بكم في نظام مدرسة النبوية</p>
 <div class="cards">
@@ -55,5 +63,44 @@ footer{text-align:center;padding:25px;color:#667}
 </section>
 </main>
 <footer>مدرسة النبوية © 2026</footer>
-</body>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://xbieponraruxntseddbm.supabase.co";
+const SUPABASE_KEY = "1996";
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function login() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+  const message = document.getElementById("message");
+
+  message.textContent = "በመግባት ላይ...";
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    message.textContent = "መግባት አልተቻለም። ኢሜይልና የይለፍ ቃል አረጋግጥ።";
+    return;
+  }
+
+  const { data: profile, error: profileError } = await db
+    .from("profiles")
+    .select("full_name, role")
+    .eq("id", data.user.id)
+    .single();
+
+  if (profileError || !profile) {
+    message.textContent = "የተጠቃሚ መገለጫ አልተገኘም።";
+    await db.auth.signOut();
+    return;
+  }
+
+  message.textContent = "እንኳን ደህና መጣህ " +
+    profile.full_name + " (" + profile.role + ")";
+}
+</script></body>
 </html>
