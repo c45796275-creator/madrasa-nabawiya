@@ -353,6 +353,22 @@ th {
 
   <section id="paymentHistory">
   <h2>📋 የክፍያ ታሪክ</h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:15px 0;">
+
+  <input
+    type="text"
+    id="searchStudentNo"
+    placeholder="የተማሪ ቁጥር ፈልግ..."
+    oninput="filterPaymentHistory()"
+  >
+
+  <input
+    type="month"
+    id="searchFeeMonth"
+    onchange="filterPaymentHistory()"
+  >
+
+    </div>
 
   <div style="overflow-x:auto">
     <table>
@@ -930,6 +946,35 @@ async function loadPaymentHistory() {
   message.textContent =
     "ጠቅላላ ክፍያዎች፦ " + payments.length;
                        }
+  /* የክፍያ ታሪክ ፍለጋ */
+
+function filterPaymentHistory() {
+  const studentNo =
+    document.getElementById("searchStudentNo").value.trim().toLowerCase();
+
+  const feeMonth =
+    document.getElementById("searchFeeMonth").value;
+
+  const rows = document.querySelectorAll("#paymentsTableBody tr");
+
+  rows.forEach(row => {
+    const cells = row.querySelectorAll("td");
+
+    if (cells.length < 7) return;
+
+    const rowStudentNo = cells[1].textContent.trim().toLowerCase();
+    const rowFeeMonth = cells[3].textContent.trim();
+
+    const matchesStudent =
+      !studentNo || rowStudentNo.includes(studentNo);
+
+    const matchesMonth =
+      !feeMonth || rowFeeMonth.startsWith(feeMonth);
+
+    row.style.display =
+      matchesStudent && matchesMonth ? "" : "none";
+  });
+  }
 </script>
 
 </body>
