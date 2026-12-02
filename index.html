@@ -470,6 +470,28 @@ th {
   <p id="debtMessage"></p>
   </section>
   
+  <section id="debtReport">
+  <h2>📊 የጠቅላላ ዕዳ ሪፖርት</h2>
+
+  <p>👨 የወንዶች ጠቅላላ ዕዳ፦
+    <strong id="maleDebtTotal">0 ብር</strong>
+  </p>
+
+  <p>👩 የሴቶች ጠቅላላ ዕዳ፦
+    <strong id="femaleDebtTotal">0 ብር</strong>
+  </p>
+
+  <p>👥 የሁሉም ጠቅላላ ዕዳ፦
+    <strong id="allDebtTotal">0 ብር</strong>
+  </p>
+
+  <button type="button" onclick="loadDebtReport()">
+    ሪፖርት አሳይ
+  </button>
+
+  <p id="debtReportMessage"></p>
+  </section>
+  
 </main>
 
 <div id="resetBox">
@@ -1210,6 +1232,94 @@ async function loadStudentDebt() {
 
   message.textContent = "ስሌቱ ተጠናቋል።";
   }
+  async function loadDebtReport() {
+  const maleElement = document.getElementById("maleDebtTotal");
+  const femaleElement = document.getElementById("femaleDebtTotal");
+  const allElement = document.getElementById("allDebtTotal");
+  const message = document.getElementById("debtReportMessage");
+
+  if (currentRole !== "admin") {
+    message.textContent = "Admin ብቻ ማየት ይችላል።";
+    return;
+  }
+
+  message.textContent = "ሪፖርት በመጫን ላይ...";
+
+  const { data: students, error } = await db
+    .from("students")
+    .select("id, gender, monthly_fee, enrollment_date")
+    .eq("is_active", true);
+
+  if (error) {
+    message.textContent = "ስህተት፦ " + error.message;
+    return;
+  }
+
+  const now = new Date();
+  const currentMonth =
+    now.getFullYear() + "-" +
+    String(now.getMonth() + 1).padStart(2, "0");
+
+  let maleDebt = 0;
+  let femaleDebt = 0;
+
+  for (const student of students || []) {
+    if (!student.enrollment_date || !student.monthly_fee) continue;
+
+    const start = student.enrollment_date.slice(0, 7);
+    if (start > currentMonth) continue;
+
+    const [year, month] = start.split("-").map(Number);
+    const months =
+      (now.getFullYear() - year) * 12 +
+      (now.getMonth() + 1 - month) + 1;
+
+    const nextMonth = new Date(
+      now.getFullYear(),
+      now.getMonth() + 1,
+      1
+    ).toISOString().slice(0, 10);
+
+    const { data: payments, error: paymentError } = await db
+      .from("payments")
+      .select("amount")
+      .eq("student_id", student.id)
+      .gte("fee_month", start + "-01")
+      .lt("fee_month", nextMonth);
+
+    if (paymentError) {
+      message.textContent = "የክፍያ መረጃ ስህተት፦ " + paymentError.message;
+      return;
+    }
+
+    const expected = months * Number(student.monthly_fee);
+
+    const paid = (payments || []).reduce(
+      (sum, payment) => sum + Number(payment.amount || 0),
+      0
+    );
+
+    const debt = Math.max(0, expected - paid);
+
+    if (student.gender === "ወንድ") {
+      maleDebt += debt;
+    } else if (student.gender === "ሴት") {
+      femaleDebt += debt;
+    }
+  }
+
+  maleElement.textContent =
+    maleDebt.toLocaleString("en-US") + " ብር";
+
+  femaleElement.textContent =
+    femaleDebt.toLocaleString("en-US") + " ብር";
+
+  allElement.textContent =
+    (maleDebt + femaleDebt).toLocaleString("en-US") + " ብር";
+
+  message.textContent = "ሪፖርቱ ተጠናቋል።";
+  }
+  
   /* የክፍያ ታሪክ ፍለጋ */
 
 function filterPaymentHistory() {
