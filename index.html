@@ -483,8 +483,10 @@ async function login() {
     isTeacher ? "none" : "";
 
   await loadStudents();
-}
 
+if (currentRole === "admin") {
+  await loadPaymentHistory();
+}
 /* ውጣ */
 
 document.getElementById("logoutLink").addEventListener("click", async function(e) {
@@ -856,6 +858,73 @@ document.getElementById("paymentForm")
     message.textContent = "ስህተት፦ " + error.message;
   }
 });
+  /* የክፍያ ታሪክ */
+
+async function loadPaymentHistory() {
+  const tbody = document.getElementById("paymentsTableBody");
+  const message = document.getElementById("paymentsMessage");
+
+  if (currentRole !== "admin") return;
+
+  tbody.innerHTML =
+    '<tr><td colspan="7">መረጃ በመጫን ላይ...</td></tr>';
+
+  const { data: payments, error } = await db
+    .from("payments")
+    .select(`
+      id,
+      fee_month,
+      amount,
+      paid_at,
+      receipt_no,
+      students (
+        student_no,
+        full_name
+      )
+    `)
+    .order("paid_at", { ascending: false });
+
+  if (error) {
+    tbody.innerHTML =
+      '<tr><td colspan="7">መረጃ ማምጣት አልተቻለም።</td></tr>';
+    message.textContent = "ስህተት፦ " + error.message;
+    return;
+  }
+
+  tbody.replaceChildren();
+
+  if (!payments || payments.length === 0) {
+    tbody.innerHTML =
+      '<tr><td colspan="7">የክፍያ ታሪክ የለም።</td></tr>';
+    message.textContent = "";
+    return;
+  }
+
+  payments.forEach((payment, index) => {
+    const tr = document.createElement("tr");
+
+    const values = [
+      index + 1,
+      payment.students?.student_no || "",
+      payment.students?.full_name || "",
+      payment.fee_month || "",
+      Number(payment.amount).toLocaleString("en-US"),
+      payment.paid_at || "",
+      payment.receipt_no || "-"
+    ];
+
+    values.forEach(value => {
+      const td = document.createElement("td");
+      td.textContent = value;
+      tr.appendChild(td);
+    });
+
+    tbody.appendChild(tr);
+  });
+
+  message.textContent =
+    "ጠቅላላ ክፍያዎች፦ " + payments.length;
+                       }
 </script>
 
 </body>
