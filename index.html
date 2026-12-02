@@ -370,6 +370,21 @@ th {
   <h2>📋 የክፍያ ታሪክ</h2>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin:15px 0;">
 
+  <button type="button" onclick="filterPaymentGender('all')">
+    👥 ሁሉም
+  </button>
+
+  <button type="button" onclick="filterPaymentGender('ወንድ')">
+    👨 ወንዶች
+  </button>
+
+  <button type="button" onclick="filterPaymentGender('ሴት')">
+    👩 ሴቶች
+  </button>
+
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:15px 0;">
+
   <input
     type="text"
     id="searchStudentNo"
@@ -943,7 +958,12 @@ document.getElementById("paymentForm")
   }
 });
   /* የክፍያ ታሪክ */
+let selectedPaymentGender = "all";
 
+function filterPaymentGender(gender) {
+  selectedPaymentGender = gender;
+  loadPaymentHistory();
+  }
 async function loadPaymentHistory() {
   const tbody = document.getElementById("paymentsTableBody");
   const message = document.getElementById("paymentsMessage");
@@ -962,9 +982,10 @@ async function loadPaymentHistory() {
       paid_at,
       receipt_no,
       students (
-        student_no,
-        full_name
-      )
+  student_no,
+  full_name,
+  gender
+)
     `)
     .order("paid_at", { ascending: false });
 
@@ -984,7 +1005,14 @@ async function loadPaymentHistory() {
     return;
   }
 
-  payments.forEach((payment, index) => {
+  const filteredPayments =
+  selectedPaymentGender === "all"
+    ? payments
+    : payments.filter(payment =>
+        payment.students?.gender === selectedPaymentGender
+      );
+
+filteredPayments.forEach((payment, index) => {
     const tr = document.createElement("tr");
 
     const values = [
@@ -1007,7 +1035,7 @@ async function loadPaymentHistory() {
   });
 
   message.textContent =
-    "ጠቅላላ ክፍያዎች፦ " + payments.length;
+  "የታዩ ክፍያዎች፦ " + filteredPayments.length;
                        }
   /* የወር ክፍያ ሪፖርት */
 
