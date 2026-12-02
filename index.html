@@ -412,6 +412,23 @@ th {
 
   <p id="reportMessage"></p>
   </section>
+
+  <section id="studentDebt">
+  <h2>💰 የተማሪ ዕዳ ማሳያ</h2>
+
+  <input
+    type="text"
+    id="debtStudentNo"
+    placeholder="የተማሪ ቁጥር አስገባ"
+  >
+
+  <button type="button" onclick="loadStudentDebt()">
+    ዕዳ አሳይ
+  </button>
+
+  <div id="debtResult"></div>
+  <p id="debtMessage"></p>
+  </section>
   
 </main>
 
@@ -1007,6 +1024,94 @@ async function loadMonthlyReport() {
   countElement.textContent = (data || []).length;
 
   message.textContent = "ሪፖርቱ ተጠናቋል።";
+  }
+  /* የተማሪ ወርሃዊ ዕዳ */
+
+async function loadStudentDebt() {
+  const studentNo = document
+    .getElementById("debtStudentNo").value.trim();
+
+  const result = document.getElementById("debtResult");
+  const message = document.getElementById("debtMessage");
+
+  result.replaceChildren();
+
+  if (currentRole !== "admin") {
+    message.textContent = "ይህን መረጃ Admin ብቻ ማየት ይችላል።";
+    return;
+  }
+
+  if (!studentNo) {
+    message.textContent = "እባክህ የተማሪ ቁጥር አስገባ።";
+    return;
+  }
+
+  message.textContent = "መረጃ በመፈለግ ላይ...";
+
+  const { data: student, error: studentError } = await db
+    .from("students")
+    .select("id, student_no, full_name, monthly_fee, enrollment_date")
+    .eq("student_no", studentNo)
+    .single();
+
+  if (studentError || !student) {
+    message.textContent = "ተማሪው አልተገኘም።";
+    return;
+  }
+
+  if (!student.enrollment_date || !student.monthly_fee) {
+    message.textContent = "የምዝገባ ቀን ወይም ወርሃዊ ክፍያ መረጃ የለውም።";
+    return;
+  }
+
+  const start = student.enrollment_date.slice(0, 7);
+  const now = new Date();
+  const currentMonth =
+    now.getFullYear() + "-" +
+    String(now.getMonth() + 1).padStart(2, "0");
+
+  if (start > currentMonth) {
+    message.textContent = "የምዝገባ ወር ከአሁኑ ወር በኋላ ነው።";
+    return;
+  }
+
+  const [startYear, startMonth] = start.split("-").map(Number);
+  const months =
+    (now.getFullYear() - startYear) * 12 +
+    (now.getMonth() + 1 - startMonth) + 1;
+
+  const { data: payments, error: paymentError } = await db
+    .from("payments")
+    .select("amount")
+    .eq("student_id", student.id)
+    .gte("fee_month", start + "-01")
+    .lte("fee_month", currentMonth + "-31");
+
+  if (paymentError) {
+    message.textContent = "የክፍያ መረጃ ማምጣት አልተቻለም።";
+    return;
+  }
+
+  const monthlyFee = Number(student.monthly_fee);
+  const expected = months * monthlyFee;
+
+  const paid = (payments || []).reduce(
+    (sum, payment) => sum + Number(payment.amount || 0),
+    0
+  );
+
+  const debt = Math.max(0, expected - paid);
+
+  result.textContent =
+    "የተማሪ ስም፦ " + student.full_name +
+    "\nየተማሪ ቁጥር፦ " + student.student_no +
+    "\nየሚከፈል ወር፦ " + months +
+    "\nወርሃዊ ክፍያ፦ " + monthlyFee.toLocaleString("en-US") + " ብር" +
+    "\nጠቅላላ መክፈል የሚጠበቅ፦ " + expected.toLocaleString("en-US") + " ብር" +
+    "\nጠቅላላ የከፈለው፦ " + paid.toLocaleString("en-US") + " ብር" +
+    "\nቀሪ ዕዳ፦ " + debt.toLocaleString("en-US") + " ብር";
+
+  message.textContent = "ስሌቱ ተጠናቋል።";
   }
   /* የክፍያ ታሪክ ፍለጋ */
 
