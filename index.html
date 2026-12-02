@@ -662,13 +662,16 @@ async function login() {
   const message = document.getElementById("message");
 
   message.textContent = "በመግባት ላይ...";
-
+  
+console.log("LOGIN STARTED");
+  
   const { data, error } = await db.auth.signInWithPassword({
     email,
     password
   });
 
   if (error) {
+    console.error("LOGIN ERROR:", error);
     message.textContent = "መግባት አልተቻለም። ኢሜይልና የይለፍ ቃል አረጋግጥ።";
     return;
   }
