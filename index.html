@@ -4,7 +4,47 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مدرسة النبوية</title>
+#menuItems a {
+  display: block;
+  padding: 12px;
+  color: #183153;
+  text-decoration: none;
+  border-bottom: 1px solid #eee;
+}
+  #homeSummary {
+  text-align: center;
+  background: white;
+  padding: 20px;
+  margin: 15px auto;
+  border-radius: 12px;
+  max-width: 500px;
+}
 
+#homeSummary h2 {
+  color: #0756a5;
+  font-size: 25px;
+}
+
+#totalStudents {
+  font-size: 32px;
+  font-weight: bold;
+  color: #0756a5;
+}
+
+#loginBox {
+  max-width: 500px;
+  margin: 15px auto;
+}
+  #students,
+#studentList,
+#paymentHistory,
+#monthlyReport,
+#studentDebt,
+#debtReport,
+#welcomeBox {
+  display: none;
+}
+</style>
 <style>
 * {
   box-sizing: border-box;
@@ -181,17 +221,37 @@ th {
   <p>نظام إدارة الطلاب</p>
 </header>
 
-<nav>
-  <a href="#home">ዋና ገጽ</a>
-  <a href="#students">ተማሪዎች</a>
-  <a href="#fees" id="feesLink">ክፍያ</a>
-  <a href="#studentList">የተማሪ ዝርዝር</a>
-  <a href="#reports">ሪፖርት</a>
-  <a href="#" id="logoutLink" style="display:none">ውጣ</a>
+<nav id="mainNav" style="display:none">
+  <button type="button" id="menuButton" onclick="toggleMenu()">⋮</button>
+
+  <div id="menuItems" style="display:none">
+    <a href="#home" onclick="showSection('homeSummary'); return false;">ዋና ገጽ</a>
+    
+    <a href="#students" onclick="showSection('students'); return false;">ተማሪ መመዝገቢያ</a>
+    
+    <a href="#studentList" onclick="showSection('studentList'); return false;">የተማሪ ዝርዝር</a>
+
+    <a href="#paymentHistory" id="feesLink" onclick="showSection('paymentHistory'); return false;">የክፍያ ታሪክ</a>
+
+    <a href="#monthlyReport" onclick="showSection('monthlyReport'); return false;">የወር ክፍያ ሪፖርት</a>
+
+    <a href="#studentDebt" onclick="showSection('studentDebt'); return false;">የተማሪ ዕዳ</a>
+
+    <a href="#debtReport" onclick="showSection('debtReport'); return false;">ጠቅላላ ዕዳ ሪፖርት</a>
+    
+    <a href="#" id="logoutLink">ውጣ</a>
+  </div>
 </nav>
 
 <main id="home">
+<section id="homeSummary">
+  <h2>مدرسة النبوية</h2>
 
+  <div class="summary-card">
+    <h3>👥 ጠቅላላ ተማሪዎች</h3>
+    <p id="totalStudents">0</p>
+  </div>
+</section>
   <div id="loginBox">
     <h2>ወደ ሲስተሙ ግባ</h2>
 
@@ -598,6 +658,7 @@ async function login() {
   document.getElementById("logoutLink").style.display = "inline";
   document.getElementById("userInfo").textContent =
     "ተጠቃሚ፦ " + profile.full_name + " | ሚና፦ " + profile.role;
+  document.getElementById("mainNav").style.display = "block";
 
   const isTeacher = currentRole === "teacher";
 
@@ -620,6 +681,38 @@ if (currentRole === "admin") {
      }
     }
   } 
+  function toggleMenu() {
+  const menu = document.getElementById("menuItems");
+
+  menu.style.display =
+    menu.style.display === "none" ? "block" : "none";
+  }
+  function showSection(sectionId) {
+  const sections = [
+    const sections = [
+  "homeSummary",
+  "welcomeBox",
+  "students",
+  "studentList",
+  "paymentHistory",
+  "monthlyReport",
+  "studentDebt",
+  "debtReport"
+];
+
+  sections.forEach(id => {
+    const section = document.getElementById(id);
+    if (section) {
+      section.style.display =
+        id === sectionId ||
+(sectionId === "homeSummary" && id === "welcomeBox")
+  ? "block"
+  : "none";
+    }
+  });
+
+  document.getElementById("menuItems").style.display = "none";
+  }
 /* ውጣ */
 
 document.getElementById("logoutLink").addEventListener("click", async function(e) {
@@ -836,7 +929,8 @@ async function loadStudents() {
     message.textContent = "ስህተት፦ " + error.message;
     return;
   }
-
+document.getElementById("totalStudents").textContent =
+  students.length;
   tbody.replaceChildren();
 
   if (!students || students.length === 0) {
