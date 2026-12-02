@@ -970,6 +970,8 @@ function filterStudents(gender) {
   loadStudents();
   }
 async function loadStudents() {
+    const searchInput = document.getElementById("studentSearch");
+  const searchText = searchInput ? searchInput.value.trim().toLowerCase() : "";
   const tbody = document.getElementById("studentsTableBody");
   const message = document.getElementById("listMessage");
 
@@ -997,12 +999,22 @@ document.getElementById("totalStudents").textContent =
     return;
   }
 
-  const filteredStudents =
-  selectedStudentGender === "all"
-    ? students
-    : students.filter(student =>
-        student.gender === selectedStudentGender
-      );
+  const searchInput = document.getElementById("studentSearch");
+const searchText = searchInput
+  ? searchInput.value.trim().toLowerCase()
+  : "";
+
+const filteredStudents = students.filter(student => {
+  const genderMatch =
+    selectedStudentGender === "all" ||
+    student.gender === selectedStudentGender;
+
+  const searchMatch =
+    (student.full_name || "").toLowerCase().includes(searchText) ||
+    String(student.student_no || "").toLowerCase().includes(searchText);
+
+  return genderMatch && searchMatch;
+});
 
 for (const [index, student] of filteredStudents.entries()) {
     const tr = document.createElement("tr");
