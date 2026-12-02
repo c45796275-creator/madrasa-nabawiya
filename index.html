@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مدرسة النبوية</title>
+  <style>
 #menuItems a {
   display: block;
   padding: 12px;
@@ -256,6 +257,8 @@ th {
     
     <a href="#studentList" onclick="showSection('studentList'); return false;">የተማሪ ዝርዝር</a>
 
+    <a href="#fees" onclick="showSection('fees'); return false;">💰 ክፍያ መመዝገቢያ</a>
+    
     <a href="#paymentHistory" id="feesLink" onclick="showSection('paymentHistory'); return false;">የክፍያ ታሪክ</a>
 
     <a href="#monthlyReport" onclick="showSection('monthlyReport'); return false;">የወር ክፍያ ሪፖርት</a>
@@ -714,7 +717,6 @@ if (currentRole === "admin") {
   }
   function showSection(sectionId) {
   const sections = [
-    const sections = [
   "homeSummary",
   "welcomeBox",
   "students",
