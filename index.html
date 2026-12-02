@@ -394,6 +394,25 @@ th {
   <p id="paymentsMessage"></p>
   </section>
 
+  <section id="monthlyReport">
+  <h2>📊 የወር ክፍያ ሪፖርት</h2>
+
+  <label>ወር ምረጥ፦</label>
+  <input type="month" id="reportMonth">
+
+  <button type="button" onclick="loadMonthlyReport()">
+    ሪፖርት አሳይ
+  </button>
+
+  <h3>ጠቅላላ የተሰበሰበ ብር</h3>
+  <p id="reportTotal">0 ብር</p>
+
+  <h3>የክፍያ ብዛት</h3>
+  <p id="reportCount">0</p>
+
+  <p id="reportMessage"></p>
+  </section>
+  
 </main>
 
 <div id="resetBox">
@@ -946,6 +965,49 @@ async function loadPaymentHistory() {
   message.textContent =
     "ጠቅላላ ክፍያዎች፦ " + payments.length;
                        }
+  /* የወር ክፍያ ሪፖርት */
+
+async function loadMonthlyReport() {
+  const month = document.getElementById("reportMonth").value;
+  const totalElement = document.getElementById("reportTotal");
+  const countElement = document.getElementById("reportCount");
+  const message = document.getElementById("reportMessage");
+
+  if (!month) {
+    message.textContent = "እባክህ ወር ምረጥ።";
+    return;
+  }
+
+  message.textContent = "መረጃ በመጫን ላይ...";
+
+  const startDate = month + "-01";
+  const [year, monthNumber] = month.split("-").map(Number);
+  const endDate = new Date(year, monthNumber, 1)
+    .toISOString().slice(0, 10);
+
+  const { data, error } = await db
+    .from("payments")
+    .select("amount, fee_month")
+    .gte("fee_month", startDate)
+    .lt("fee_month", endDate);
+
+  if (error) {
+    message.textContent = "ስህተት፦ " + error.message;
+    return;
+  }
+
+  const total = (data || []).reduce(
+    (sum, payment) => sum + Number(payment.amount || 0),
+    0
+  );
+
+  totalElement.textContent =
+    total.toLocaleString("en-US") + " ብር";
+
+  countElement.textContent = (data || []).length;
+
+  message.textContent = "ሪፖርቱ ተጠናቋል።";
+  }
   /* የክፍያ ታሪክ ፍለጋ */
 
 function filterPaymentHistory() {
