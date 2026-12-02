@@ -107,10 +107,43 @@ footer{text-align:center;padding:25px;color:#667}
 <h2>👨‍🎓 የተማሪዎች አስተዳደር</h2>
 <p>የተማሪ ምዝገባና ዝርዝር</p>
 </section>
+
 <section id="fees">
-<h2>💰 የወርሃዊ ክፍያ</h2>
-<p>የክፍያ መዝገብና ታሪክ</p>
+  <h2>💰 የወርሃዊ ክፍያ</h2>
+
+  <form id="paymentForm">
+    <label>የተማሪ መለያ ቁጥር</label>
+    <input id="paymentStudentNo" required>
+
+    <label>የክፍያ ወር</label>
+    <input id="feeMonth" type="month" required>
+
+    <label>የተከፈለ ብር</label>
+    <input id="paymentAmount" type="number" min="1" required>
+
+    <label>የክፍያ ቀን</label>
+    <input id="paidAt" type="date" required>
+
+    <label>የደረሰኝ ቁጥር</label>
+    <input id="receiptNo">
+
+    <label>የክፍያ ዘዴ</label>
+    <select id="paymentMethod" required>
+      <option value="">ምረጥ</option>
+      <option value="Cash">ጥሬ ገንዘብ</option>
+      <option value="Bank">ባንክ</option>
+      <option value="Telebirr">ቴሌብር</option>
+    </select>
+
+    <label>ማስታወሻ</label>
+    <textarea id="paymentNote"></textarea>
+
+    <button type="submit">ክፍያ መዝግብ</button>
+  </form>
+
+  <p id="paymentMessage"></p>
 </section>
+  
 <section id="reports">
 <h2>📊 ሪፖርት</h2>
 <p>የተማሪና የክፍያ ሪፖርት</p>
@@ -464,6 +497,50 @@ tbody.appendChild(tr);
 }
 
 loadStudents();
+    document.getElementById("paymentForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = document.getElementById("paymentMessage");
+  message.textContent = "ክፍያውን በመመዝገብ ላይ...";
+
+  const studentNo = document.getElementById("paymentStudentNo").value.trim();
+  const feeMonth = document.getElementById("feeMonth").value;
+  const amount = Number(document.getElementById("paymentAmount").value);
+  const paidAt = document.getElementById("paidAt").value;
+  const receiptNo = document.getElementById("receiptNo").value.trim();
+  const method = document.getElementById("paymentMethod").value;
+  const note = document.getElementById("paymentNote").value.trim();
+
+  const { data: student, error: studentError } = await db
+    .from("students")
+    .select("id")
+    .eq("student_no", studentNo)
+    .eq("is_active", true)
+    .single();
+
+  if (studentError || !student) {
+    message.textContent = "የተማሪው መለያ ቁጥር አልተገኘም።";
+    return;
+  }
+
+  const { error } = await db.from("payments").insert({
+    student_id: student.id,
+    fee_month: feeMonth,
+    amount: amount,
+    paid_at: paidAt,
+    receipt_no: receiptNo || null,
+    payment_method: method,
+    note: note || null
+  });
+
+  if (error) {
+    message.textContent = "ስህተት፦ " + error.message;
+    return;
+  }
+
+  message.textContent = "ክፍያው በተሳካ ሁኔታ ተመዝግቧል።";
+  document.getElementById("paymentForm").reset();
+});
   </script>
 </body>
 </html>
