@@ -306,6 +306,7 @@ document.getElementById("studentForm").addEventListener("submit", async function
         <tr>
           <th>ተ.ቁ</th>
           <th>መለያ ቁጥር</th>
+          <th>ፎቶ</th>
           <th>ሙሉ ስም</th>
           <th>ጾታ</th>
           <th>የትምህርት ደረጃ</th>
@@ -314,7 +315,7 @@ document.getElementById("studentForm").addEventListener("submit", async function
       </thead>
       <tbody id="studentsTableBody">
         <tr>
-          <td colspan="6">መረጃ በመጫን ላይ...</td>
+          <td colspan="7">መረጃ በመጫን ላይ...</td>
         </tr>
       </tbody>
     </table>
@@ -329,35 +330,66 @@ async function loadStudents() {
 
   const { data: students, error } = await db
     .from("students")
-    .select("student_no, full_name, gender, class_level, parent_phone")
+    .select("student_no, full_name, gender, class_level, parent_phone, photo_path")
     .order("created_at", { ascending: false });
 
   if (error) {
     tbody.innerHTML =
-      '<tr><td colspan="6">መረጃ ማምጣት አልተቻለም።</td></tr>';
+      '<tr><td colspan="7">መረጃ ማምጣት አልተቻለም።</td></tr>';
     message.textContent = "ስህተት፦ " + error.message;
     return;
   }
 
   if (!students || students.length === 0) {
     tbody.innerHTML =
-      '<tr><td colspan="6">ምንም ተማሪ አልተመዘገበም።</td></tr>';
+      '<tr><td colspan="7">ምንም ተማሪ አልተመዘገበም።</td></tr>';
     return;
   }
 
   tbody.replaceChildren();
 
-  students.forEach((student, index) => {
+  students.forEach(async (student, index) => {
     const tr = document.createElement("tr");
 
-    [
-      index + 1,
-      student.student_no,
-      student.full_name,
-      student.gender,
-      student.class_level,
-      student.parent_phone
-    ].forEach(value => {
+const photoCell = document.createElement("td");
+
+if (student.photo_path) {
+  const { data: photoData, error: photoError } = await db.storage
+    .from("student-photos")
+    .createSignedUrl(student.photo_path, 3600);
+
+  if (!photoError && photoData?.signedUrl) {
+    const img = document.createElement("img");
+    img.src = photoData.signedUrl;
+    img.alt = "የተማሪ ፎቶ";
+    img.width = 50;
+    img.height = 50;
+    img.style.objectFit = "cover";
+    img.style.borderRadius = "8px";
+    photoCell.appendChild(img);
+  } else {
+    photoCell.textContent = "ፎቶ የለም";
+  }
+} else {
+  photoCell.textContent = "ፎቶ የለም";
+}
+
+tr.appendChild(document.createElement("td")).textContent = index + 1;
+tr.appendChild(document.createElement("td")).textContent = student.student_no || "";
+tr.appendChild(photoCell);
+
+[
+  student.full_name,
+  student.gender,
+  student.class_level,
+  student.parent_phone
+].forEach(value => {
+  const td = document.createElement("td");
+  td.textContent = value ?? "";
+  tr.appendChild(td);
+});
+
+tbody.appendChild(tr);
       const td = document.createElement("td");
       td.textContent = value ?? "";
       tr.appendChild(td);
