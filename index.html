@@ -400,7 +400,7 @@ async function deactivateStudent(studentId) {
   alert("ተማሪው ተሰናብቷል።");
   loadStudents();
 }
-async function loadStudents() {
+    async function loadStudents() {
   const tbody = document.getElementById("studentsTableBody");
   const message = document.getElementById("listMessage");
 
@@ -411,25 +411,88 @@ async function loadStudents() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    tbody.innerHTML =
-      '<tr><td colspan="9">መረጃ ማምጣት አልተቻለም።</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="9">መረጃ ማምጣት አልተቻለም።</td></tr>';
     message.textContent = "ስህተት፦ " + error.message;
-    return;
-  }
-
-  if (!students || students.length === 0) {
-    tbody.innerHTML =
-      '<tr><td colspan="9">ምንም ተማሪ አልተመዘገበም።</td></tr>';
     return;
   }
 
   tbody.replaceChildren();
 
-  students.forEach(async (student, index) => {
+  if (!students || students.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9">ምንም ተማሪ አልተመዘገበም።</td></tr>';
+    message.textContent = "";
+    return;
+  }
+
+  for (const [index, student] of students.entries()) {
     const tr = document.createElement("tr");
 
-const photoCell = document.createElement("td");
+    const numberCell = document.createElement("td");
+    numberCell.textContent = index + 1;
+    tr.appendChild(numberCell);
 
+    const idCell = document.createElement("td");
+    idCell.textContent = student.student_no || "";
+    tr.appendChild(idCell);
+
+    const photoCell = document.createElement("td");
+
+    if (student.photo_path) {
+      const { data: photoData, error: photoError } = await db.storage
+        .from("student-photos")
+        .createSignedUrl(student.photo_path, 3600);
+
+      if (!photoError && photoData?.signedUrl) {
+        const img = document.createElement("img");
+        img.src = photoData.signedUrl;
+        img.alt = "የተማሪ ፎቶ";
+        img.width = 50;
+        img.height = 50;
+        img.style.objectFit = "cover";
+        img.style.borderRadius = "8px";
+        photoCell.appendChild(img);
+      } else {
+        photoCell.textContent = "ፎቶ የለም";
+      }
+    } else {
+      photoCell.textContent = "ፎቶ የለም";
+    }
+
+    tr.appendChild(photoCell);
+
+    [
+      student.full_name,
+      student.gender,
+      student.class_level,
+      student.parent_phone
+    ].forEach(value => {
+      const td = document.createElement("td");
+      td.textContent = value ?? "";
+      tr.appendChild(td);
+    });
+
+    const editCell = document.createElement("td");
+    const editButton = document.createElement("button");
+    editButton.textContent = "አስተካክል";
+    editButton.onclick = () => editStudent(student);
+    editCell.appendChild(editButton);
+    tr.appendChild(editCell);
+
+    const deactivateCell = document.createElement("td");
+    const deactivateButton = document.createElement("button");
+    deactivateButton.textContent = "አሰናብት";
+    deactivateButton.onclick = () => deactivateStudent(student.id);
+    deactivateCell.appendChild(deactivateButton);
+    tr.appendChild(deactivateCell);
+
+    tbody.appendChild(tr);
+  }
+
+  message.textContent = "ጠቅላላ ተማሪዎች፦ " + students.length;
+}
+
+loadStudents();
+  
 if (student.photo_path) {
   const { data: photoData, error: photoError } = await db.storage
     .from("student-photos")
@@ -437,66 +500,7 @@ if (student.photo_path) {
 
   if (!photoError && photoData?.signedUrl) {
     const img = document.createElement("img");
-    img.src = photoData.signedUrl;
-    img.alt = "የተማሪ ፎቶ";
-    img.width = 50;
-    img.height = 50;
-    img.style.objectFit = "cover";
-    img.style.borderRadius = "8px";
-    photoCell.appendChild(img);
-  } else {
-    photoCell.textContent = "ፎቶ የለም";
-  }
-} else {
-  photoCell.textContent = "ፎቶ የለም";
-}
-
-tr.appendChild(document.createElement("td")).textContent = index + 1;
-tr.appendChild(document.createElement("td")).textContent = student.student_no || "";
-tr.appendChild(photoCell);
-
-[
-  student.full_name,
-  student.gender,
-  student.class_level,
-  student.parent_phone
-].forEach(value => {
-  const td = document.createElement("td");
-  td.textContent = value ?? "";
-  tr.appendChild(td);
-});
-
-tbody.appendChild(tr);
-      const td = document.createElement("td");
-      td.textContent = value ?? "";
-      tr.appendChild(td);
-    });
-
-    const editCell = document.createElement("td");
-const editButton = document.createElement("button");
-
-editButton.textContent = "አስተካክል";
-editButton.onclick = () => editStudent(student);
-
-editCell.appendChild(editButton);
-tr.appendChild(editCell);
-
-const deactivateCell = document.createElement("td");
-const deactivateButton = document.createElement("button");
-
-deactivateButton.textContent = "አሰናብት";
-deactivateButton.onclick = () => deactivateStudent(student.id);
-
-deactivateCell.appendChild(deactivateButton);
-tr.appendChild(deactivateCell);
-
-tbody.appendChild(tr);
-});
-
-  message.textContent = "ጠቅላላ ተማሪዎች፦ " + students.length;
-}
-
-loadStudents();
+    img;
     document.getElementById("paymentForm").addEventListener("submit", async function(e) {
   e.preventDefault();
 
