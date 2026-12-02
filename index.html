@@ -32,7 +32,7 @@ footer{text-align:center;padding:25px;color:#667}
 <nav>
 <a href="#home">ዋና ገጽ</a>
 <a href="#students">ተማሪዎች</a>
-<a href="#fees">ክፍያ</a>
+<a href="#fees" id="feesLink">ክፍያ</a>
 <a href="#reports">ሪፖርት</a>
 </nav>
 <main id="home"><div id="loginBox">
@@ -44,7 +44,7 @@ footer{text-align:center;padding:25px;color:#667}
 </div>
 <h2>እንኳን ወደ ሲስተማችን በደህና መጡ</h2>
 <p>مرحباً بكم في نظام مدرسة النبوية</p>
-<div class="cards">
+<div class="card" id="feeCard">💰
 <div class="card">👨‍🎓<h3>ጠቅላላ ተማሪዎች</h3><div class="number">0</div></div>
 <div class="card">💰<h3>የወር ክፍያ</h3><div class="number">0 ETB</div></div>
 <div class="card">📋<h3>የተመዘገቡ</h3><div class="number">0</div></div>
@@ -121,7 +121,16 @@ async function login() {
     await db.auth.signOut();
     return;
   }
+const isTeacher = profile.role === "teacher";
 
+document.getElementById("feeCard").style.display =
+  isTeacher ? "none" : "";
+
+document.getElementById("feesLink").style.display =
+  isTeacher ? "none" : "";
+
+document.getElementById("fees").style.display =
+  isTeacher ? "none" : "";
   message.textContent = "እንኳን ደህና መጣህ " +
     profile.full_name + " (" + profile.role + ")";
 }
