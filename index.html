@@ -296,6 +296,80 @@ document.getElementById("studentForm").addEventListener("submit", async function
   }
 });
 </script>
-  
+  <section id="studentList">
+  <h2>የተማሪዎች ዝርዝር</h2>
+
+  <div style="overflow-x:auto">
+    <table border="1" cellpadding="10"
+      style="width:100%;border-collapse:collapse">
+      <thead>
+        <tr>
+          <th>ተ.ቁ</th>
+          <th>መለያ ቁጥር</th>
+          <th>ሙሉ ስም</th>
+          <th>ጾታ</th>
+          <th>የትምህርት ደረጃ</th>
+          <th>የወላጅ ስልክ</th>
+        </tr>
+      </thead>
+      <tbody id="studentsTableBody">
+        <tr>
+          <td colspan="6">መረጃ በመጫን ላይ...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p id="listMessage"></p>
+  </section>
+  <script>
+async function loadStudents() {
+  const tbody = document.getElementById("studentsTableBody");
+  const message = document.getElementById("listMessage");
+
+  const { data: students, error } = await db
+    .from("students")
+    .select("student_no, full_name, gender, class_level, parent_phone")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    tbody.innerHTML =
+      '<tr><td colspan="6">መረጃ ማምጣት አልተቻለም።</td></tr>';
+    message.textContent = "ስህተት፦ " + error.message;
+    return;
+  }
+
+  if (!students || students.length === 0) {
+    tbody.innerHTML =
+      '<tr><td colspan="6">ምንም ተማሪ አልተመዘገበም።</td></tr>';
+    return;
+  }
+
+  tbody.replaceChildren();
+
+  students.forEach((student, index) => {
+    const tr = document.createElement("tr");
+
+    [
+      index + 1,
+      student.student_no,
+      student.full_name,
+      student.gender,
+      student.class_level,
+      student.parent_phone
+    ].forEach(value => {
+      const td = document.createElement("td");
+      td.textContent = value ?? "";
+      tr.appendChild(td);
+    });
+
+    tbody.appendChild(tr);
+  });
+
+  message.textContent = "ጠቅላላ ተማሪዎች፦ " + students.length;
+}
+
+loadStudents();
+  </script>
 </body>
 </html>
