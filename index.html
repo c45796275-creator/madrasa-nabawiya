@@ -427,6 +427,12 @@ th {
   <section id="monthlyReport">
   <h2>📊 የወር ክፍያ ሪፖርት</h2>
 
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin:15px 0;">
+  <button type="button" onclick="setReportGender('all')">👥 ሁሉም</button>
+  <button type="button" onclick="setReportGender('ወንድ')">👨 ወንዶች</button>
+  <button type="button" onclick="setReportGender('ሴት')">👩 ሴቶች</button>
+</div>
+
   <label>ወር ምረጥ፦</label>
   <input type="month" id="reportMonth">
 
@@ -1038,7 +1044,12 @@ filteredPayments.forEach((payment, index) => {
   "የታዩ ክፍያዎች፦ " + filteredPayments.length;
                        }
   /* የወር ክፍያ ሪፖርት */
+let selectedReportGender = "all";
 
+function setReportGender(gender) {
+  selectedReportGender = gender;
+  loadMonthlyReport();
+  }
 async function loadMonthlyReport() {
   const month = document.getElementById("reportMonth").value;
   const totalElement = document.getElementById("reportTotal");
@@ -1059,7 +1070,13 @@ async function loadMonthlyReport() {
 
   const { data, error } = await db
     .from("payments")
-    .select("amount, fee_month")
+    .select(`
+  amount,
+  fee_month,
+  students (
+    gender
+  )
+`)
     .gte("fee_month", startDate)
     .lt("fee_month", endDate);
 
@@ -1068,12 +1085,22 @@ async function loadMonthlyReport() {
     return;
   }
 
-  const total = (data || []).reduce(
-    (sum, payment) => sum + Number(payment.amount || 0),
-    0
-  );
+  const filteredData =
+  selectedReportGender === "all"
+    ? (data || [])
+    : (data || []).filter(payment =>
+        payment.students?.gender === selectedReportGender
+      );
 
-  totalElement.textContent =
+const total = filteredData.reduce(
+  (sum, payment) => sum + Number(payment.amount || 0),
+  0
+);
+
+totalElement.textContent =
+  total.toLocaleString("en-US") + " ብር";
+
+countElement.textContent = filteredData.length;
     total.toLocaleString("en-US") + " ብር";
 
   countElement.textContent = (data || []).length;
