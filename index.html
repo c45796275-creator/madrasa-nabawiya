@@ -697,8 +697,11 @@ async function login() {
 
   const isTeacher = currentRole === "teacher";
 
-  document.getElementById("feeCard").style.display =
-    isTeacher ? "none" : "";
+const feeCard = document.getElementById("feeCard");
+
+if (feeCard) {
+  feeCard.style.display = isTeacher ? "none" : "";
+  }
 
   document.getElementById("feesLink").style.display =
     isTeacher ? "none" : "";
