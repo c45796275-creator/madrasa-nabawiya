@@ -69,6 +69,29 @@ const SUPABASE_URL = "https://xbieponraruxntseddbm.supabase.co";
 const SUPABASE_KEY = "sb_publishable_j_UJXstLR8gZoMoU84GivQ_yc-JQR3G";
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  db.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY" && session) {
+    document.getElementById("loginBox").style.display = "none";
+    document.getElementById("resetBox").style.display = "block";
+  }
+});
+const hash = window.location.hash; async function saveNewPassword() {
+  const password = document.getElementById("newPassword").value;
+  const message = document.getElementById("resetMessage");
+
+  if (password.length < 8) {
+    message.textContent = "ይለፍ ቃሉ ቢያንስ 8 ቁምፊ መሆን አለበት።";
+    return;
+  }
+
+  const { error } = await db.auth.updateUser({ password });
+
+  if (error) {
+    message.textContent = "ስህተት፦ " + error.message;
+  } else {
+    message.textContent = "ይለፍ ቃሉ ተቀይሯል።";
+  }
+}
 
 async function login() {
   const email = document.getElementById("email").value;
@@ -102,5 +125,14 @@ async function login() {
   message.textContent = "እንኳን ደህና መጣህ " +
     profile.full_name + " (" + profile.role + ")";
 }
-</script></body>
+</script>
+
+<div id="resetBox" style="display:none">
+  <h2>አዲስ ይለፍ ቃል</h2>
+  <input id="newPassword" type="password" placeholder="አዲስ ይለፍ ቃል">
+  <button onclick="saveNewPassword()">ቀይር</button>
+  <p id="resetMessage"></p>
+</div>
+
+</body>
 </html>
