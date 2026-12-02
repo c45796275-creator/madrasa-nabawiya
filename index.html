@@ -1,187 +1,418 @@
-
 <!DOCTYPE html>
 <html lang="am">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مدرسة النبوية</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f2f6fc;color:#183153;font-family:Arial,sans-serif}
-header{background:#0756a5;color:white;padding:25px 18px;text-align:center}
-header h1{margin:0 0 8px;font-size:27px}
-nav{background:white;padding:14px;display:flex;gap:15px;justify-content:center;flex-wrap:wrap}
-nav a{color:#0756a5;text-decoration:none;font-weight:bold}
-main{padding:18px;max-width:900px;margin:auto}
-h2{color:#0756a5}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}
-.card{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 9px #dce5f2}
-.number{font-size:27px;color:#0756a5;font-weight:bold;margin-top:10px}
-section{background:white;padding:20px;border-radius:12px;margin-top:20px}
-footer{text-align:center;padding:25px;color:#667}
-#loginBox{max-width:420px;margin:25px auto;background:white;padding:22px;border-radius:12px;box-shadow:0 2px 9px #dce5f2}
-#loginBox input{width:100%;padding:12px;margin:8px 0;border:1px solid #ccd5e0;border-radius:7px}
-#loginBox button{width:100%;padding:12px;background:#0756a5;color:white;border:0;border-radius:7px;font-size:16px}</style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f2f6fc;
+  color: #183153;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: #0756a5;
+  color: white;
+  padding: 25px 18px;
+  text-align: center;
+}
+
+header h1 {
+  margin: 0 0 8px;
+}
+
+nav {
+  background: white;
+  padding: 14px;
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+nav a {
+  color: #0756a5;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+main {
+  padding: 18px;
+  max-width: 1000px;
+  margin: auto;
+}
+
+h2 {
+  color: #0756a5;
+}
+
+section, #loginBox, #resetBox {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  margin-top: 20px;
+  box-shadow: 0 2px 9px #dce5f2;
+}
+
+input, select, textarea {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0 15px;
+  border: 1px solid #ccd5e0;
+  border-radius: 7px;
+  font-size: 15px;
+}
+
+button {
+  padding: 12px 18px;
+  background: #0756a5;
+  color: white;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+#loginBox {
+  max-width: 420px;
+  margin: 25px auto;
+}
+
+#loginBox button {
+  width: 100%;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 14px;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 2px 9px #dce5f2;
+}
+
+.number {
+  font-size: 27px;
+  color: #0756a5;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #667;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 700px;
+}
+
+th, td {
+  padding: 10px;
+  border: 1px solid #ccd5e0;
+  text-align: center;
+}
+
+th {
+  background: #e8f1fc;
+}
+
+.small-photo {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+#photoPreview {
+  display: none;
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+#resetBox {
+  display: none;
+  max-width: 420px;
+  margin: 25px auto;
+}
+
+.message {
+  overflow-wrap: anywhere;
+}
+
+@media(max-width:600px) {
+  header h1 {
+    font-size: 23px;
+  }
+
+  main {
+    padding: 10px;
+  }
+
+  section {
+    padding: 14px;
+  }
+}
+</style>
 </head>
+
 <body>
+
 <header>
-<h1>مدرسة النبوية</h1>
-<p>የተማሪዎች አስተዳደር ሲስተም</p>
-<p>نظام إدارة الطلاب</p>
+  <h1>مدرسة النبوية</h1>
+  <p>የተማሪዎች አስተዳደር ሲስተም</p>
+  <p>نظام إدارة الطلاب</p>
 </header>
+
 <nav>
-<a href="#home">ዋና ገጽ</a>
-<a href="#students">ተማሪዎች</a>
-<a href="#fees" id="feesLink">ክፍያ</a>
-<a href="#reports">ሪፖርት</a>
+  <a href="#home">ዋና ገጽ</a>
+  <a href="#students">ተማሪዎች</a>
+  <a href="#fees" id="feesLink">ክፍያ</a>
+  <a href="#studentList">የተማሪ ዝርዝር</a>
+  <a href="#reports">ሪፖርት</a>
+  <a href="#" id="logoutLink" style="display:none">ውጣ</a>
 </nav>
-<main id="home"><div id="loginBox">
-<h2>ወደ ሲስተሙ ግባ</h2>
-<input id="email" type="email" placeholder="Email" required>
-<input id="password" type="password" placeholder="የይለፍ ቃል" required>
-<button onclick="login()">ግባ</button>
-<p id="message"></p>
-</div>
-<h2>እንኳን ወደ ሲስተማችን በደህና መጡ</h2>
-<p>مرحباً بكم في نظام مدرسة النبوية</p>
-<div class="card" id="feeCard">💰
-<div class="card">👨‍🎓<h3>ጠቅላላ ተማሪዎች</h3><div class="number">0</div></div>
-<div class="card">💰<h3>የወር ክፍያ</h3><div class="number">0 ETB</div></div>
-<div class="card">📋<h3>የተመዘገቡ</h3><div class="number">0</div></div>
-</div>
 
-<section id="students">
-  <h2>የተማሪ ምዝገባ</h2>
+<main id="home">
 
-  <form id="studentForm">
-    <label>የተማሪ መለያ ቁጥር</label>
-    <input id="studentNo" required>
+  <div id="loginBox">
+    <h2>ወደ ሲስተሙ ግባ</h2>
 
-    <label>ሙሉ ስም</label>
-    <input id="fullName" required>
+    <label>ኢሜይል</label>
+    <input id="email" type="email" placeholder="Email">
 
-    <label>ጾታ</label>
-    <select id="gender" required>
-      <option value="">ምረጥ</option>
-      <option value="ወንድ">ወንድ</option>
-      <option value="ሴት">ሴት</option>
-    </select>
+    <label>የይለፍ ቃል</label>
+    <input id="password" type="password" placeholder="የይለፍ ቃል">
 
-    <label>የወላጅ ስም</label>
-    <input id="parentName" required>
+    <button type="button" onclick="login()">ግባ</button>
+    <p id="message" class="message"></p>
+  </div>
 
-    <label>የወላጅ ስልክ</label>
-    <input id="parentPhone" type="tel" required>
+  <div id="welcomeBox" style="display:none">
+    <h2>እንኳን ወደ ሲስተማችን በደህና መጡ</h2>
+    <p>مرحباً بكم في نظام مدرسة النبوية</p>
+    <p id="userInfo"></p>
+  </div>
 
-    <label>የትምህርት ደረጃ</label>
-    <select id="stage" required>
-      <option value="">ምረጥ</option>
-      <option value="ሒፍዝ">ሒፍዝ</option>
-      <option value="ነዝር">ነዝር</option>
-      <option value="ኑራኒያ">ኑራኒያ</option>
-    </select>
+  <div class="cards">
+    <div class="card">
+      👨‍🎓
+      <h3>ጠቅላላ ተማሪዎች</h3>
+      <div class="number" id="studentCount">0</div>
+    </div>
 
-    <label>የጁዝ / ደርስ ቁጥር</label>
-    <input id="levelNumber" type="number" min="1" max="30" required>
+    <div class="card" id="feeCard">
+      💰
+      <h3>የወር ክፍያ</h3>
+      <div class="number">ETB</div>
+    </div>
 
-    <label>የመግቢያ ቀን</label>
-    <input id="enrollmentDate" type="date" required>
+    <div class="card">
+      📋
+      <h3>ትምህርት ቤት</h3>
+      <div class="number">مدرسة النبوية</div>
+    </div>
+  </div>
 
-    <label>ወርሃዊ ክፍያ (ብር)</label>
-    <input id="monthlyFee" type="number" min="0" required>
+  <section id="students">
+    <h2>የተማሪ ምዝገባ</h2>
 
-    <label>የተማሪ ፎቶ (አማራጭ)</label>
-    <input id="studentPhoto" type="file"
-      accept="image/jpeg,image/png,image/webp">
+    <form id="studentForm">
 
-    <img id="photoPreview"
-      alt="የተማሪ ፎቶ ቅድመ እይታ"
-      style="display:none;width:120px;height:120px;object-fit:cover;border-radius:10px">
+      <label>የተማሪ መለያ ቁጥር</label>
+      <input id="studentNo" required>
 
-    <button type="submit">ተማሪ መዝግብ</button>
-  </form>
+      <label>ሙሉ ስም</label>
+      <input id="fullName" required>
 
-  <p id="studentMessage"></p>
-</section>
-  
-<h2>👨‍🎓 የተማሪዎች አስተዳደር</h2>
-<p>የተማሪ ምዝገባና ዝርዝር</p>
-</section>
+      <label>ጾታ</label>
+      <select id="gender" required>
+        <option value="">ምረጥ</option>
+        <option value="ወንድ">ወንድ</option>
+        <option value="ሴት">ሴት</option>
+      </select>
 
-<section id="fees">
-  <h2>💰 የወርሃዊ ክፍያ</h2>
+      <label>የወላጅ ስም</label>
+      <input id="parentName" required>
 
-  <form id="paymentForm">
-    <label>የተማሪ መለያ ቁጥር</label>
-    <input id="paymentStudentNo" required>
+      <label>የወላጅ ስልክ</label>
+      <input id="parentPhone" type="tel" required>
 
-    <label>የክፍያ ወር</label>
-    <input id="feeMonth" type="month" required>
+      <label>የትምህርት ደረጃ</label>
+      <select id="stage" required>
+        <option value="">ምረጥ</option>
+        <option value="ሒፍዝ">ሒፍዝ</option>
+        <option value="ነዝር">ነዝር</option>
+        <option value="ኑራኒያ">ኑራኒያ</option>
+      </select>
 
-    <label>የተከፈለ ብር</label>
-    <input id="paymentAmount" type="number" min="1" required>
+      <label>የጁዝ / ደርስ ቁጥር</label>
+      <input id="levelNumber" type="number" min="1" required>
 
-    <label>የክፍያ ቀን</label>
-    <input id="paidAt" type="date" required>
+      <label>የመግቢያ ቀን</label>
+      <input id="enrollmentDate" type="date" required>
 
-    <label>የደረሰኝ ቁጥር</label>
-    <input id="receiptNo">
+      <label>ወርሃዊ ክፍያ (ብር)</label>
+      <input id="monthlyFee" type="number" min="0" required>
 
-    <label>የክፍያ ዘዴ</label>
-    <select id="paymentMethod" required>
-      <option value="">ምረጥ</option>
-      <option value="Cash">ጥሬ ገንዘብ</option>
-      <option value="Bank">ባንክ</option>
-      <option value="Telebirr">ቴሌብር</option>
-    </select>
+      <label>የተማሪ ፎቶ (አማራጭ)</label>
+      <input id="studentPhoto" type="file"
+        accept="image/jpeg,image/png,image/webp">
 
-    <label>ማስታወሻ</label>
-    <textarea id="paymentNote"></textarea>
+      <img id="photoPreview" alt="የተማሪ ፎቶ">
 
-    <button type="submit">ክፍያ መዝግብ</button>
-  </form>
+      <button type="submit">ተማሪ መዝግብ</button>
+    </form>
 
-  <p id="paymentMessage"></p>
-</section>
-  
-<section id="reports">
-<h2>📊 ሪፖርት</h2>
-<p>የተማሪና የክፍያ ሪፖርት</p>
-</section>
+    <p id="studentMessage" class="message"></p>
+  </section>
+
+  <section id="fees">
+    <h2>💰 የወርሃዊ ክፍያ</h2>
+
+    <form id="paymentForm">
+
+      <label>የተማሪ መለያ ቁጥር</label>
+      <input id="paymentStudentNo" required>
+
+      <label>የክፍያ ወር</label>
+      <input id="feeMonth" type="month" required>
+
+      <label>የተከፈለ ብር</label>
+      <input id="paymentAmount" type="number" min="1" required>
+
+      <label>የክፍያ ቀን</label>
+      <input id="paidAt" type="date" required>
+
+      <label>የደረሰኝ ቁጥር</label>
+      <input id="receiptNo">
+
+      <label>የክፍያ ዘዴ</label>
+      <select id="paymentMethod" required>
+        <option value="">ምረጥ</option>
+        <option value="Cash">ጥሬ ገንዘብ</option>
+        <option value="Bank">ባንክ</option>
+        <option value="Telebirr">ቴሌብር</option>
+      </select>
+
+      <label>ማስታወሻ</label>
+      <textarea id="paymentNote"></textarea>
+
+      <button type="submit">ክፍያ መዝግብ</button>
+    </form>
+
+    <p id="paymentMessage" class="message"></p>
+  </section>
+
+  <section id="studentList">
+    <h2>👨‍🎓 የተማሪዎች ዝርዝር</h2>
+
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>ተ.ቁ</th>
+            <th>መለያ ቁጥር</th>
+            <th>ፎቶ</th>
+            <th>ሙሉ ስም</th>
+            <th>ጾታ</th>
+            <th>የትምህርት ደረጃ</th>
+            <th>የወላጅ ስልክ</th>
+            <th>ማስተካከያ</th>
+            <th>ማሰናበት</th>
+          </tr>
+        </thead>
+
+        <tbody id="studentsTableBody">
+          <tr>
+            <td colspan="9">መጀመሪያ ወደ ሲስተሙ ግባ።</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p id="listMessage" class="message"></p>
+  </section>
+
+  <section id="reports">
+    <h2>📊 ሪፖርት</h2>
+    <p>የተማሪና የክፍያ ሪፖርት</p>
+  </section>
+
 </main>
+
+<div id="resetBox">
+  <h2>አዲስ ይለፍ ቃል</h2>
+  <input id="newPassword" type="password"
+    placeholder="አዲስ ይለፍ ቃል">
+  <button onclick="saveNewPassword()">ይለፍ ቃል ቀይር</button>
+  <p id="resetMessage"></p>
+</div>
+
 <footer>مدرسة النبوية © 2026</footer>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 const SUPABASE_URL = "https://xbieponraruxntseddbm.supabase.co";
 const SUPABASE_KEY = "sb_publishable_j_UJXstLR8gZoMoU84GivQ_yc-JQR3G";
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  db.auth.onAuthStateChange((event, session) => {
-  if (event === "PASSWORD_RECOVERY" && session) {
-    document.getElementById("loginBox").style.display = "none";
-    document.getElementById("resetBox").style.display = "block";
-  }
-});
-const hash = window.location.hash; async function saveNewPassword() {
-  const password = document.getElementById("newPassword").value;
-  const message = document.getElementById("resetMessage");
 
-  if (password.length < 8) {
-    message.textContent = "ይለፍ ቃሉ ቢያንስ 8 ቁምፊ መሆን አለበት።";
+let currentRole = null;
+
+/* የፎቶ ቅድመ እይታ */
+
+const photoInput = document.getElementById("studentPhoto");
+const photoPreview = document.getElementById("photoPreview");
+
+photoInput.addEventListener("change", function() {
+  const file = this.files[0];
+
+  if (!file) {
+    photoPreview.style.display = "none";
     return;
   }
 
-  const { error } = await db.auth.updateUser({ password });
+  const allowed = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
 
-  if (error) {
-    message.textContent = "ስህተት፦ " + error.message;
-  } else {
-    message.textContent = "ይለፍ ቃሉ ተቀይሯል።";
+  if (!allowed.includes(file.type) ||
+      file.size > 2 * 1024 * 1024) {
+    alert("JPG, PNG ወይም WebP ፎቶ እስከ 2 MB ብቻ ይፈቀዳል።");
+    this.value = "";
+    photoPreview.style.display = "none";
+    return;
   }
-}
+
+  photoPreview.src = URL.createObjectURL(file);
+  photoPreview.style.display = "block";
+});
+
+/* መግቢያ */
 
 async function login() {
-  const email = document.getElementById("email").value;
+  const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
   const message = document.getElementById("message");
 
@@ -203,57 +434,75 @@ async function login() {
     .eq("id", data.user.id)
     .single();
 
-  if (profileError || !profile) {
+  if (profileError || !profile ||
+      !["admin", "teacher"].includes(profile.role)) {
     message.textContent = "የተጠቃሚ መገለጫ አልተገኘም።";
     await db.auth.signOut();
     return;
   }
-const isTeacher = profile.role === "teacher";
 
-document.getElementById("feeCard").style.display =
-  isTeacher ? "none" : "";
+  currentRole = profile.role;
 
-document.getElementById("feesLink").style.display =
-  isTeacher ? "none" : "";
+  document.getElementById("loginBox").style.display = "none";
+  document.getElementById("welcomeBox").style.display = "block";
+  document.getElementById("logoutLink").style.display = "inline";
+  document.getElementById("userInfo").textContent =
+    "ተጠቃሚ፦ " + profile.full_name + " | ሚና፦ " + profile.role;
 
-document.getElementById("fees").style.display =
-  isTeacher ? "none" : "";
-  message.textContent = "እንኳን ደህና መጣህ " +
-    profile.full_name + " (" + profile.role + ")";
+  const isTeacher = currentRole === "teacher";
+
+  document.getElementById("feeCard").style.display =
+    isTeacher ? "none" : "";
+
+  document.getElementById("feesLink").style.display =
+    isTeacher ? "none" : "";
+
+  document.getElementById("fees").style.display =
+    isTeacher ? "none" : "";
+
+  await loadStudents();
 }
-</script>
 
-<div id="resetBox" style="display:none">
-  <h2>አዲስ ይለፍ ቃል</h2>
-  <input id="newPassword" type="password" placeholder="አዲስ ይለፍ ቃል">
-  <button onclick="saveNewPassword()">ቀይር</button>
-  <p id="resetMessage"></p>
-</div>
+/* ውጣ */
 
-<script>
-const photoInput = document.getElementById("studentPhoto");
-const photoPreview = document.getElementById("photoPreview");
-
-photoInput.addEventListener("change", function () {
-  const file = this.files[0];
-
-  if (!file) {
-    photoPreview.style.display = "none";
-    return;
-  }
-
-  const allowed = ["image/jpeg", "image/png", "image/webp"];
-
-  if (!allowed.includes(file.type) || file.size > 2 * 1024 * 1024) {
-    alert("JPG, PNG ወይም WebP ፎቶ እስከ 2 MB ብቻ ይፈቀዳል።");
-    this.value = "";
-    photoPreview.style.display = "none";
-    return;
-  }
-
-  photoPreview.src = URL.createObjectURL(file);
-  photoPreview.style.display = "block";
+document.getElementById("logoutLink").addEventListener("click", async function(e) {
+  e.preventDefault();
+  await db.auth.signOut();
+  location.reload();
 });
+
+/* አዲስ ይለፍ ቃል */
+
+async function saveNewPassword() {
+  const password = document.getElementById("newPassword").value;
+  const message = document.getElementById("resetMessage");
+
+  if (password.length < 8) {
+    message.textContent = "ይለፍ ቃሉ ቢያንስ 8 ቁምፊ መሆን አለበት።";
+    return;
+  }
+
+  const { error } = await db.auth.updateUser({
+    password: password
+  });
+
+  if (error) {
+    message.textContent = "ስህተት፦ " + error.message;
+  } else {
+    message.textContent = "ይለፍ ቃሉ ተቀይሯል።";
+  }
+}
+
+/* Password recovery */
+
+db.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY" && session) {
+    document.getElementById("loginBox").style.display = "none";
+    document.getElementById("resetBox").style.display = "block";
+  }
+});
+
+/* ተማሪ መመዝገብ */
 
 document.getElementById("studentForm").addEventListener("submit", async function(e) {
   e.preventDefault();
@@ -264,16 +513,24 @@ document.getElementById("studentForm").addEventListener("submit", async function
   let uploadedPath = null;
 
   try {
-    const { data: authData } = await db.auth.getUser();
+    const { data: authData, error: authError } =
+      await db.auth.getUser();
 
-    if (!authData.user) {
+    if (authError || !authData.user) {
       throw new Error("መጀመሪያ ወደ ሲስተሙ ግባ።");
     }
 
     const stage = document.getElementById("stage").value;
-    const number = document.getElementById("levelNumber").value;
+    const number = Number(
+      document.getElementById("levelNumber").value
+    );
 
-    if ((stage === "ሒፍዝ" || stage === "ነዝር") && Number(number) > 30) {
+    if (!Number.isInteger(number) || number < 1) {
+      throw new Error("የጁዝ / ደርስ ቁጥር ትክክል አይደለም።");
+    }
+
+    if ((stage === "ሒፍዝ" || stage === "ነዝር") &&
+        number > 30) {
       throw new Error("የጁዝ ቁጥር ከ1 እስከ 30 መሆን አለበት።");
     }
 
@@ -284,8 +541,16 @@ document.getElementById("studentForm").addEventListener("submit", async function
     const file = photoInput.files[0];
 
     if (file) {
-      const fileName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-      uploadedPath = `${authData.user.id}/${fileName}`;
+      if (file.size > 2 * 1024 * 1024) {
+        throw new Error("ፎቶው ከ2 MB መብለጥ የለበትም።");
+      }
+
+      const fileName =
+        Date.now() + "-" +
+        file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+
+      uploadedPath =
+        authData.user.id + "/" + fileName;
 
       const { error: uploadError } = await db.storage
         .from("student-photos")
@@ -316,53 +581,39 @@ document.getElementById("studentForm").addEventListener("submit", async function
 
     if (insertError) throw insertError;
 
-    message.textContent = "ተማሪው በተሳካ ሁኔታ ተመዝግቧል!";
+    message.textContent = "ተማሪው በተሳካ ሁኔታ ተመዝግቧል።";
+
     this.reset();
     photoPreview.style.display = "none";
+
+    await loadStudents();
 
   } catch (error) {
     message.textContent = "ስህተት፦ " + error.message;
 
     if (uploadedPath) {
-      await db.storage.from("student-photos").remove([uploadedPath]);
+      await db.storage
+        .from("student-photos")
+        .remove([uploadedPath]);
     }
   }
 });
-</script>
-  <section id="studentList">
-  <h2>የተማሪዎች ዝርዝር</h2>
 
-  <div style="overflow-x:auto">
-    <table border="1" cellpadding="10"
-      style="width:100%;border-collapse:collapse">
-      <thead>
-        <tr>
-          <th>ተ.ቁ</th>
-          <th>መለያ ቁጥር</th>
-          <th>ፎቶ</th>
-          <th>ሙሉ ስም</th>
-          <th>ጾታ</th>
-          <th>የትምህርት ደረጃ</th>
-          <th>የወላጅ ስልክ</th>
-          <th>ማስተካከያ</th>
-          <th>ማሰናበት</th>
-        </tr>
-      </thead>
-      <tbody id="studentsTableBody">
-        <tr>
-          <td colspan="9">መረጃ በመጫን ላይ...</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+/* ተማሪ ማስተካከል */
 
-  <p id="listMessage"></p>
-  </section>
-  <script>async function editStudent(student) {
-  const fullName = prompt("አዲስ ሙሉ ስም:", student.full_name);
+async function editStudent(student) {
+  const fullName = prompt(
+    "አዲስ ሙሉ ስም:",
+    student.full_name
+  );
+
   if (fullName === null) return;
 
-  const phone = prompt("አዲስ የወላጅ ስልክ:", student.parent_phone);
+  const phone = prompt(
+    "አዲስ የወላጅ ስልክ:",
+    student.parent_phone
+  );
+
   if (phone === null) return;
 
   const { error } = await db
@@ -379,11 +630,15 @@ document.getElementById("studentForm").addEventListener("submit", async function
   }
 
   alert("መረጃው ተስተካክሏል።");
-  loadStudents();
+  await loadStudents();
 }
 
+/* ተማሪ ማሰናበት */
+
 async function deactivateStudent(studentId) {
-  const confirmed = confirm("ይህን ተማሪ ከንቁ ዝርዝር ማሰናበት ትፈልጋለህ?");
+  const confirmed = confirm(
+    "ይህን ተማሪ ከንቁ ዝርዝር ማሰናበት ትፈልጋለህ?"
+  );
 
   if (!confirmed) return;
 
@@ -398,9 +653,12 @@ async function deactivateStudent(studentId) {
   }
 
   alert("ተማሪው ተሰናብቷል።");
-  loadStudents();
+  await loadStudents();
 }
-    async function loadStudents() {
+
+/* የተማሪ ዝርዝር */
+
+async function loadStudents() {
   const tbody = document.getElementById("studentsTableBody");
   const message = document.getElementById("listMessage");
 
@@ -411,7 +669,8 @@ async function deactivateStudent(studentId) {
     .order("created_at", { ascending: false });
 
   if (error) {
-    tbody.innerHTML = '<tr><td colspan="9">መረጃ ማምጣት አልተቻለም።</td></tr>';
+    tbody.innerHTML =
+      '<tr><td colspan="9">መረጃ ማምጣት አልተቻለም።</td></tr>';
     message.textContent = "ስህተት፦ " + error.message;
     return;
   }
@@ -419,8 +678,10 @@ async function deactivateStudent(studentId) {
   tbody.replaceChildren();
 
   if (!students || students.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="9">ምንም ተማሪ አልተመዘገበም።</td></tr>';
+    tbody.innerHTML =
+      '<tr><td colspan="9">ምንም ተማሪ አልተመዘገበም።</td></tr>';
     message.textContent = "";
+    document.getElementById("studentCount").textContent = "0";
     return;
   }
 
@@ -438,18 +699,16 @@ async function deactivateStudent(studentId) {
     const photoCell = document.createElement("td");
 
     if (student.photo_path) {
-      const { data: photoData, error: photoError } = await db.storage
-        .from("student-photos")
-        .createSignedUrl(student.photo_path, 3600);
+      const { data: photoData, error: photoError } =
+        await db.storage
+          .from("student-photos")
+          .createSignedUrl(student.photo_path, 3600);
 
       if (!photoError && photoData?.signedUrl) {
         const img = document.createElement("img");
         img.src = photoData.signedUrl;
         img.alt = "የተማሪ ፎቶ";
-        img.width = 50;
-        img.height = 50;
-        img.style.objectFit = "cover";
-        img.style.borderRadius = "8px";
+        img.className = "small-photo";
         photoCell.appendChild(img);
       } else {
         photoCell.textContent = "ፎቶ የለም";
@@ -473,78 +732,109 @@ async function deactivateStudent(studentId) {
 
     const editCell = document.createElement("td");
     const editButton = document.createElement("button");
+
     editButton.textContent = "አስተካክል";
     editButton.onclick = () => editStudent(student);
+
     editCell.appendChild(editButton);
     tr.appendChild(editCell);
 
     const deactivateCell = document.createElement("td");
     const deactivateButton = document.createElement("button");
+
     deactivateButton.textContent = "አሰናብት";
-    deactivateButton.onclick = () => deactivateStudent(student.id);
+    deactivateButton.onclick =
+      () => deactivateStudent(student.id);
+
     deactivateCell.appendChild(deactivateButton);
     tr.appendChild(deactivateCell);
 
     tbody.appendChild(tr);
   }
 
-  message.textContent = "ጠቅላላ ተማሪዎች፦ " + students.length;
+  message.textContent =
+    "ጠቅላላ ተማሪዎች፦ " + students.length;
+
+  document.getElementById("studentCount").textContent =
+    students.length;
 }
 
-loadStudents();
-  
-if (student.photo_path) {
-  const { data: photoData, error: photoError } = await db.storage
-    .from("student-photos")
-    .createSignedUrl(student.photo_path, 3600);
+/* የክፍያ መመዝገብ */
 
-  if (!photoError && photoData?.signedUrl) {
-    const img = document.createElement("img");
-    img;
-    document.getElementById("paymentForm").addEventListener("submit", async function(e) {
+document.getElementById("paymentForm")
+.addEventListener("submit", async function(e) {
   e.preventDefault();
+
+  if (currentRole !== "admin") {
+    document.getElementById("paymentMessage").textContent =
+      "ይህን ክፍያ መመዝገብ የሚችለው Admin ብቻ ነው።";
+    return;
+  }
 
   const message = document.getElementById("paymentMessage");
   message.textContent = "ክፍያውን በመመዝገብ ላይ...";
 
-  const studentNo = document.getElementById("paymentStudentNo").value.trim();
-  const feeMonth = document.getElementById("feeMonth").value;
-  const amount = Number(document.getElementById("paymentAmount").value);
-  const paidAt = document.getElementById("paidAt").value;
-  const receiptNo = document.getElementById("receiptNo").value.trim();
-  const method = document.getElementById("paymentMethod").value;
-  const note = document.getElementById("paymentNote").value.trim();
+  try {
+    const studentNo =
+      document.getElementById("paymentStudentNo").value.trim();
 
-  const { data: student, error: studentError } = await db
-    .from("students")
-    .select("id")
-    .eq("student_no", studentNo)
-    .eq("is_active", true)
-    .single();
+    const feeMonth =
+      document.getElementById("feeMonth").value;
 
-  if (studentError || !student) {
-    message.textContent = "የተማሪው መለያ ቁጥር አልተገኘም።";
-    return;
-  }
+    const amount =
+      Number(document.getElementById("paymentAmount").value);
 
-  const { error } = await db.from("payments").insert({
-    student_id: student.id,
-    fee_month: feeMonth,
-    amount: amount,
-    paid_at: paidAt,
-    receipt_no: receiptNo || null,
-    payment_method: method,
-    note: note || null
-  });
+    const paidAt =
+      document.getElementById("paidAt").value;
 
-  if (error) {
+    const receiptNo =
+      document.getElementById("receiptNo").value.trim();
+
+    const method =
+      document.getElementById("paymentMethod").value;
+
+    const note =
+      document.getElementById("paymentNote").value.trim();
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      throw new Error("የክፍያው መጠን ትክክል አይደለም።");
+    }
+
+    const { data: student, error: studentError } = await db
+      .from("students")
+      .select("id")
+      .eq("student_no", studentNo)
+      .eq("is_active", true)
+      .single();
+
+    if (studentError || !student) {
+      throw new Error("የተማሪው መለያ ቁጥር አልተገኘም።");
+    }
+
+    const { error } = await db
+      .from("payments")
+      .insert({
+        student_id: student.id,
+        fee_month: feeMonth,
+        amount: amount,
+        paid_at: paidAt,
+        receipt_no: receiptNo || null,
+        payment_method: method,
+        note: note || null
+      });
+
+    if (error) throw error;
+
+    message.textContent =
+      "ክፍያው በተሳካ ሁኔታ ተመዝግቧል።";
+
+    this.reset();
+
+  } catch (error) {
     message.textContent = "ስህተት፦ " + error.message;
-    return;
   }
-
-  message.textContent = "ክፍያው በተሳካ ሁኔታ ተመዝግቧል።";
-  document.getElementById("paymentForm").reset();
 });
-  </script>
+</script>
+
 </body>
-</html>
+  </html> 
