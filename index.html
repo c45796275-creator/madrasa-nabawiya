@@ -49,7 +49,61 @@ footer{text-align:center;padding:25px;color:#667}
 <div class="card">💰<h3>የወር ክፍያ</h3><div class="number">0 ETB</div></div>
 <div class="card">📋<h3>የተመዘገቡ</h3><div class="number">0</div></div>
 </div>
+
 <section id="students">
+  <h2>የተማሪ ምዝገባ</h2>
+
+  <form id="studentForm">
+    <label>የተማሪ መለያ ቁጥር</label>
+    <input id="studentNo" required>
+
+    <label>ሙሉ ስም</label>
+    <input id="fullName" required>
+
+    <label>ጾታ</label>
+    <select id="gender" required>
+      <option value="">ምረጥ</option>
+      <option value="ወንድ">ወንድ</option>
+      <option value="ሴት">ሴት</option>
+    </select>
+
+    <label>የወላጅ ስም</label>
+    <input id="parentName" required>
+
+    <label>የወላጅ ስልክ</label>
+    <input id="parentPhone" type="tel" required>
+
+    <label>የትምህርት ደረጃ</label>
+    <select id="stage" required>
+      <option value="">ምረጥ</option>
+      <option value="ሒፍዝ">ሒፍዝ</option>
+      <option value="ነዝር">ነዝር</option>
+      <option value="ኑራኒያ">ኑራኒያ</option>
+    </select>
+
+    <label>የጁዝ / ደርስ ቁጥር</label>
+    <input id="levelNumber" type="number" min="1" max="30" required>
+
+    <label>የመግቢያ ቀን</label>
+    <input id="enrollmentDate" type="date" required>
+
+    <label>ወርሃዊ ክፍያ (ብር)</label>
+    <input id="monthlyFee" type="number" min="0" required>
+
+    <label>የተማሪ ፎቶ (አማራጭ)</label>
+    <input id="studentPhoto" type="file"
+      accept="image/jpeg,image/png,image/webp">
+
+    <img id="photoPreview"
+      alt="የተማሪ ፎቶ ቅድመ እይታ"
+      style="display:none;width:120px;height:120px;object-fit:cover;border-radius:10px">
+
+    <button type="submit">ተማሪ መዝግብ</button>
+  </form>
+
+  <p id="studentMessage"></p>
+</section>
+  
 <h2>👨‍🎓 የተማሪዎች አስተዳደር</h2>
 <p>የተማሪ ምዝገባና ዝርዝር</p>
 </section>
@@ -143,5 +197,105 @@ document.getElementById("fees").style.display =
   <p id="resetMessage"></p>
 </div>
 
+<script>
+const photoInput = document.getElementById("studentPhoto");
+const photoPreview = document.getElementById("photoPreview");
+
+photoInput.addEventListener("change", function () {
+  const file = this.files[0];
+
+  if (!file) {
+    photoPreview.style.display = "none";
+    return;
+  }
+
+  const allowed = ["image/jpeg", "image/png", "image/webp"];
+
+  if (!allowed.includes(file.type) || file.size > 2 * 1024 * 1024) {
+    alert("JPG, PNG ወይም WebP ፎቶ እስከ 2 MB ብቻ ይፈቀዳል።");
+    this.value = "";
+    photoPreview.style.display = "none";
+    return;
+  }
+
+  photoPreview.src = URL.createObjectURL(file);
+  photoPreview.style.display = "block";
+});
+
+document.getElementById("studentForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = document.getElementById("studentMessage");
+  message.textContent = "እየተመዘገበ ነው...";
+
+  let uploadedPath = null;
+
+  try {
+    const { data: authData } = await db.auth.getUser();
+
+    if (!authData.user) {
+      throw new Error("መጀመሪያ ወደ ሲስተሙ ግባ።");
+    }
+
+    const stage = document.getElementById("stage").value;
+    const number = document.getElementById("levelNumber").value;
+
+    if ((stage === "ሒፍዝ" || stage === "ነዝር") && Number(number) > 30) {
+      throw new Error("የጁዝ ቁጥር ከ1 እስከ 30 መሆን አለበት።");
+    }
+
+    const classLevel = stage === "ኑራኒያ"
+      ? `ኑራኒያ - ${number} ደርስ`
+      : `${stage} - ${number} ጁዝ`;
+
+    const file = photoInput.files[0];
+
+    if (file) {
+      const fileName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+      uploadedPath = `${authData.user.id}/${fileName}`;
+
+      const { error: uploadError } = await db.storage
+        .from("student-photos")
+        .upload(uploadedPath, file, {
+          contentType: file.type,
+          upsert: false
+        });
+
+      if (uploadError) throw uploadError;
+    }
+
+    const student = {
+      student_no: document.getElementById("studentNo").value.trim(),
+      full_name: document.getElementById("fullName").value.trim(),
+      gender: document.getElementById("gender").value,
+      parent_name: document.getElementById("parentName").value.trim(),
+      parent_phone: document.getElementById("parentPhone").value.trim(),
+      class_level: classLevel,
+      enrollment_date: document.getElementById("enrollmentDate").value,
+      monthly_fee: Number(document.getElementById("monthlyFee").value),
+      is_active: true,
+      photo_path: uploadedPath
+    };
+
+    const { error: insertError } = await db
+      .from("students")
+      .insert([student]);
+
+    if (insertError) throw insertError;
+
+    message.textContent = "ተማሪው በተሳካ ሁኔታ ተመዝግቧል!";
+    this.reset();
+    photoPreview.style.display = "none";
+
+  } catch (error) {
+    message.textContent = "ስህተት፦ " + error.message;
+
+    if (uploadedPath) {
+      await db.storage.from("student-photos").remove([uploadedPath]);
+    }
+  }
+});
+</script>
+  
 </body>
 </html>
