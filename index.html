@@ -412,7 +412,15 @@ th {
 
   <section id="studentList">
     <h2>👨‍🎓 የተማሪዎች ዝርዝር</h2>
-    
+    <div style="margin:15px 0;">
+  <input
+    type="search"
+    id="studentSearch"
+    placeholder="🔍 በስም ወይም በመለያ ቁጥር ፈልግ..."
+    oninput="searchStudents()"
+    style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;"
+  >
+    </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin:15px 0;">
   <button type="button" onclick="exportStudents('all')">
     📥 ሁሉንም Excel
@@ -649,7 +657,26 @@ photoInput.addEventListener("change", function() {
 });
 
 /* መግቢያ */
+  
+function searchStudents() {
+  const input = document
+    .getElementById("studentSearch")
+    .value
+    .trim()
+    .toLowerCase();
 
+  const rows = document.querySelectorAll(
+    "#studentsTableBody tr"
+  );
+
+  rows.forEach(row => {
+    const text = row.textContent.toLowerCase();
+
+    row.style.display = text.includes(input)
+      ? ""
+      : "none";
+  });
+  }
 async function login() {
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
