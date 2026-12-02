@@ -323,6 +323,21 @@ th {
 
   <section id="studentList">
     <h2>👨‍🎓 የተማሪዎች ዝርዝር</h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:15px 0;">
+
+  <button type="button" onclick="filterStudents('all')">
+    👥 ሁሉም
+  </button>
+
+  <button type="button" onclick="filterStudents('ወንድ')">
+    👨 ወንዶች
+  </button>
+
+  <button type="button" onclick="filterStudents('ሴት')">
+    👩 ሴቶች
+  </button>
+
+    </div>
 
     <div style="overflow-x:auto">
       <table>
@@ -738,7 +753,12 @@ async function deactivateStudent(studentId) {
 }
 
 /* የተማሪ ዝርዝር */
+let selectedStudentGender = "all";
 
+function filterStudents(gender) {
+  selectedStudentGender = gender;
+  loadStudents();
+  }
 async function loadStudents() {
   const tbody = document.getElementById("studentsTableBody");
   const message = document.getElementById("listMessage");
@@ -766,7 +786,14 @@ async function loadStudents() {
     return;
   }
 
-  for (const [index, student] of students.entries()) {
+  const filteredStudents =
+  selectedStudentGender === "all"
+    ? students
+    : students.filter(student =>
+        student.gender === selectedStudentGender
+      );
+
+for (const [index, student] of filteredStudents.entries()) {
     const tr = document.createElement("tr");
 
     const numberCell = document.createElement("td");
@@ -834,7 +861,7 @@ async function loadStudents() {
   }
 
   message.textContent =
-    "ጠቅላላ ተማሪዎች፦ " + students.length;
+  "የታዩ ተማሪዎች፦ " + filteredStudents.length;
 
   document.getElementById("studentCount").textContent =
     students.length;
