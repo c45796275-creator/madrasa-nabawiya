@@ -311,11 +311,13 @@ document.getElementById("studentForm").addEventListener("submit", async function
           <th>ጾታ</th>
           <th>የትምህርት ደረጃ</th>
           <th>የወላጅ ስልክ</th>
+          <th>ማስተካከያ</th>
+          <th>ማሰናበት</th>
         </tr>
       </thead>
       <tbody id="studentsTableBody">
         <tr>
-          <td colspan="7">መረጃ በመጫን ላይ...</td>
+          <td colspan="9">መረጃ በመጫን ላይ...</td>
         </tr>
       </tbody>
     </table>
@@ -323,26 +325,68 @@ document.getElementById("studentForm").addEventListener("submit", async function
 
   <p id="listMessage"></p>
   </section>
-  <script>
+  <script>async function editStudent(student) {
+  const fullName = prompt("አዲስ ሙሉ ስም:", student.full_name);
+  if (fullName === null) return;
+
+  const phone = prompt("አዲስ የወላጅ ስልክ:", student.parent_phone);
+  if (phone === null) return;
+
+  const { error } = await db
+    .from("students")
+    .update({
+      full_name: fullName.trim(),
+      parent_phone: phone.trim()
+    })
+    .eq("id", student.id);
+
+  if (error) {
+    alert("ማስተካከል አልተቻለም፦ " + error.message);
+    return;
+  }
+
+  alert("መረጃው ተስተካክሏል።");
+  loadStudents();
+}
+
+async function deactivateStudent(studentId) {
+  const confirmed = confirm("ይህን ተማሪ ከንቁ ዝርዝር ማሰናበት ትፈልጋለህ?");
+
+  if (!confirmed) return;
+
+  const { error } = await db
+    .from("students")
+    .update({ is_active: false })
+    .eq("id", studentId);
+
+  if (error) {
+    alert("ማሰናበት አልተቻለም፦ " + error.message);
+    return;
+  }
+
+  alert("ተማሪው ተሰናብቷል።");
+  loadStudents();
+}
 async function loadStudents() {
   const tbody = document.getElementById("studentsTableBody");
   const message = document.getElementById("listMessage");
 
   const { data: students, error } = await db
     .from("students")
-    .select("student_no, full_name, gender, class_level, parent_phone, photo_path")
+    .select("id, student_no, full_name, gender, class_level, parent_phone, photo_path")
+    .eq("is_active", true)
     .order("created_at", { ascending: false });
 
   if (error) {
     tbody.innerHTML =
-      '<tr><td colspan="7">መረጃ ማምጣት አልተቻለም።</td></tr>';
+      '<tr><td colspan="9">መረጃ ማምጣት አልተቻለም።</td></tr>';
     message.textContent = "ስህተት፦ " + error.message;
     return;
   }
 
   if (!students || students.length === 0) {
     tbody.innerHTML =
-      '<tr><td colspan="7">ምንም ተማሪ አልተመዘገበም።</td></tr>';
+      '<tr><td colspan="9">ምንም ተማሪ አልተመዘገበም።</td></tr>';
     return;
   }
 
@@ -395,8 +439,26 @@ tbody.appendChild(tr);
       tr.appendChild(td);
     });
 
-    tbody.appendChild(tr);
-  });
+    const editCell = document.createElement("td");
+const editButton = document.createElement("button");
+
+editButton.textContent = "አስተካክል";
+editButton.onclick = () => editStudent(student);
+
+editCell.appendChild(editButton);
+tr.appendChild(editCell);
+
+const deactivateCell = document.createElement("td");
+const deactivateButton = document.createElement("button");
+
+deactivateButton.textContent = "አሰናብት";
+deactivateButton.onclick = () => deactivateStudent(student.id);
+
+deactivateCell.appendChild(deactivateButton);
+tr.appendChild(deactivateCell);
+
+tbody.appendChild(tr);
+});
 
   message.textContent = "ጠቅላላ ተማሪዎች፦ " + students.length;
 }
