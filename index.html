@@ -663,7 +663,7 @@ function searchStudents() {
       : "none";
   });
   }
-async function login() {
+  window.login = async function() {
   alert("LOGIN FUNCTION WORKS");
 const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
@@ -761,7 +761,7 @@ if (currentRole === "admin") {
   });
 
   document.getElementById("menuItems").style.display = "none";
-  }
+  };
 /* ውጣ */
 
 document.getElementById("logoutLink").addEventListener("click", async function(e) {
