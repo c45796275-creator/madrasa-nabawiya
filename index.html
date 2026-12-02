@@ -351,9 +351,31 @@ th {
     <p id="listMessage" class="message"></p>
   </section>
 
-  <section id="reports">
-    <h2>📊 ሪፖርት</h2>
-    <p>የተማሪና የክፍያ ሪፖርት</p>
+  <section id="paymentHistory">
+  <h2>📋 የክፍያ ታሪክ</h2>
+
+  <div style="overflow-x:auto">
+    <table>
+      <thead>
+        <tr>
+          <th>ተ.ቁ</th>
+          <th>የተማሪ ቁጥር</th>
+          <th>የተማሪ ስም</th>
+          <th>የክፍያ ወር</th>
+          <th>የተከፈለ ብር</th>
+          <th>የክፍያ ቀን</th>
+          <th>ደረሰኝ ቁጥር</th>
+        </tr>
+      </thead>
+      <tbody id="paymentsTableBody">
+        <tr>
+          <td colspan="7">የክፍያ መረጃ በመጫን ላይ...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p id="paymentsMessage"></p>
   </section>
 
 </main>
