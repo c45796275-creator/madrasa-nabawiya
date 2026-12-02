@@ -485,8 +485,12 @@ async function login() {
   await loadStudents();
 
 if (currentRole === "admin") {
-  await loadPaymentHistory();
-}
+  try {
+    await loadPaymentHistory();
+  } catch (error) {
+    console.error("Payment history error:", error);
+  }
+  }
 /* ውጣ */
 
 document.getElementById("logoutLink").addEventListener("click", async function(e) {
