@@ -1398,14 +1398,14 @@ filteredPayments.forEach((payment, index) => {
     const tr = document.createElement("tr");
 
     const values = [
-      index + 1,
-      payment.students?.student_no || "",
-      payment.students?.full_name || "",
-      payment.fee_month || "",
-      Number(payment.amount).toLocaleString("en-US"),
-      payment.paid_at || "",
-      payment.receipt_no || "-"
-    ];
+  index + 1,
+  payment.students?.student_no || "",
+  payment.students?.full_name || "",
+  formatEthiopianMonth(payment.fee_month),
+  Number(payment.amount).toLocaleString("en-US"),
+  formatEthiopianDate(payment.paid_at),
+  payment.receipt_no || "-"
+];
 
     values.forEach(value => {
       const td = document.createElement("td");
