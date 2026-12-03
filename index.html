@@ -892,8 +892,9 @@ message.textContent = "እየተመዘገበ ነው...";
     message.textContent = "ተማሪው በተሳካ ሁኔታ ተመዝግቧል።";
 
     this.reset();
-    photoPreview.style.display = "none";
-
+    if (photoPreview) {
+  photoPreview.style.display = "none";
+  }
     await loadStudents();
 
   } catch (error) {
@@ -976,7 +977,11 @@ async function loadStudents() {
   const searchText = searchInput ? searchInput.value.trim().toLowerCase() : "";
   const tbody = document.getElementById("studentsTableBody");
   const message = document.getElementById("listMessage");
-
+  
+if (!tbody || !message) {
+  console.error("studentsTableBody ወይም listMessage አልተገኘም");
+  return;
+  }
   const { data: students, error } = await db
     .from("students")
     .select("id, student_no, full_name, gender, class_level, parent_phone, photo_path")
@@ -989,16 +994,23 @@ async function loadStudents() {
     message.textContent = "ስህተት፦ " + error.message;
     return;
   }
-document.getElementById("totalStudents").textContent =
-  students.length;
+const totalElement = document.getElementById("totalStudents");
+
+if (totalElement) {
+  totalElement.textContent = students?.length ?? 0;
+}
   tbody.replaceChildren();
 
   if (!students || students.length === 0) {
     tbody.innerHTML =
       '<tr><td colspan="9">ምንም ተማሪ አልተመዘገበም።</td></tr>';
     message.textContent = "";
-    document.getElementById("studentCount").textContent = "0";
-    return;
+    const countElement = document.getElementById("studentCount");
+
+if (countElement) {
+  countElement.textContent = "0";
+}
+return;
   }
 const filteredStudents = students.filter(student => {
   const genderMatch =
@@ -1082,8 +1094,11 @@ for (const [index, student] of filteredStudents.entries()) {
   message.textContent =
   "የታዩ ተማሪዎች፦ " + filteredStudents.length;
 
-  document.getElementById("studentCount").textContent =
-    students.length;
+  const countElement = document.getElementById("studentCount");
+
+if (countElement) {
+  countElement.textContent = students.length;
+  }
 }
   async function exportStudents(gender) {
   if (currentRole !== "admin") {
