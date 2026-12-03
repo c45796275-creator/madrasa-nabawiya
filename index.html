@@ -1483,7 +1483,11 @@ async function loadStudentDebt() {
   const femaleElement = document.getElementById("femaleDebtTotal");
   const allElement = document.getElementById("allDebtTotal");
   const message = document.getElementById("debtReportMessage");
-
+    
+    if (!maleElement || !femaleElement || !allElement || !message) {
+  console.error("Debt Report HTML element missing");
+  return;
+    }
   if (currentRole !== "admin") {
     message.textContent = "Admin ብቻ ማየት ይችላል።";
     return;
