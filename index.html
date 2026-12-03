@@ -673,6 +673,64 @@ function ethiopianToGregorian(year, month, day) {
     String(date.getMonth() + 1).padStart(2, "0") + "-" +
     String(date.getDate()).padStart(2, "0");
   }
+  const ethiopianMonths = [
+  "መስከረም",
+  "ጥቅምት",
+  "ኅዳር",
+  "ታኅሣሥ",
+  "ጥር",
+  "የካቲት",
+  "መጋቢት",
+  "ሚያዝያ",
+  "ግንቦት",
+  "ሰኔ",
+  "ሐምሌ",
+  "ነሐሴ",
+  "ጳጉሜ"
+];
+
+function getEthiopianParts(dateString) {
+  if (!dateString) return null;
+
+  const date = new Date(
+    String(dateString).slice(0, 10) + "T12:00:00Z"
+  );
+
+  const parts = new Intl.DateTimeFormat(
+    "en-US-u-ca-ethiopic",
+    {
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+      timeZone: "Africa/Addis_Ababa"
+    }
+  ).formatToParts(date);
+
+  const get = type =>
+    Number(parts.find(p => p.type === type).value);
+
+  return {
+    year: get("year"),
+    month: get("month"),
+    day: get("day")
+  };
+}
+
+function formatEthiopianMonth(dateString) {
+  const p = getEthiopianParts(dateString);
+  if (!p) return "";
+
+  return ethiopianMonths[p.month - 1] + " " + p.year;
+}
+
+function formatEthiopianDate(dateString) {
+  const p = getEthiopianParts(dateString);
+  if (!p) return "";
+
+  return p.day + " " +
+    ethiopianMonths[p.month - 1] + " " +
+    p.year;
+  }
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentRole = null;
