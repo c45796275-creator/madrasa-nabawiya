@@ -996,12 +996,6 @@ document.getElementById("totalStudents").textContent =
     document.getElementById("studentCount").textContent = "0";
     return;
   }
-
-  const searchInput = document.getElementById("studentSearch");
-const searchText = searchInput
-  ? searchInput.value.trim().toLowerCase()
-  : "";
-
 const filteredStudents = students.filter(student => {
   const genderMatch =
     selectedStudentGender === "all" ||
