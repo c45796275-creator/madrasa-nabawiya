@@ -388,7 +388,32 @@ th {
       <input id="paymentAmount" type="number" min="1" required>
 
       <label>የክፍያ ቀን</label>
-      <input id="paidAt" type="date" required>
+    <label>የክፍያ ቀን (ኢትዮጵያ)</label>
+
+<div style="display:flex; gap:5px;">
+  <input id="paidDay" type="number"
+         placeholder="ቀን" min="1" max="30" required>
+
+  <select id="paidMonth" required>
+    <option value="">ወር</option>
+    <option value="1">መስከረም</option>
+    <option value="2">ጥቅምት</option>
+    <option value="3">ኅዳር</option>
+    <option value="4">ታኅሣሥ</option>
+    <option value="5">ጥር</option>
+    <option value="6">የካቲት</option>
+    <option value="7">መጋቢት</option>
+    <option value="8">ሚያዝያ</option>
+    <option value="9">ግንቦት</option>
+    <option value="10">ሰኔ</option>
+    <option value="11">ሐምሌ</option>
+    <option value="12">ነሐሴ</option>
+    <option value="13">ጳጉሜ</option>
+  </select>
+
+  <input id="paidYear" type="number"
+         placeholder="ዓመት" min="1900" max="2200" required>
+</div>
 
       <label>የደረሰኝ ቁጥር</label>
       <input id="receiptNo">
