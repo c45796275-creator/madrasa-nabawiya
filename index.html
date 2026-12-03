@@ -1273,7 +1273,17 @@ const paidYear = Number(document.getElementById("paidYear").value);
     if (studentError || !student) {
       throw new Error("የተማሪው መለያ ቁጥር አልተገኘም።");
     }
+const paidAt = ethiopianToGregorian(
+  paidYear,
+  paidMonth,
+  paidDay
+);
 
+const feeMonthGregorian = ethiopianToGregorian(
+  Number(feeYear),
+  Number(feeMonth),
+  1
+);
     const { error } = await db
       .from("payments")
       .insert({
