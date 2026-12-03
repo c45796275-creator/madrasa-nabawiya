@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مدرسة النبوية</title>
+<title>መድረሰት አል-ነበዊያ | የተማሪ አስተዳደር</title>
   <style>
 #menuItems a {
   display: block;
@@ -91,6 +91,17 @@ header {
 
 header h1 {
   margin: 0 0 8px;
+}
+
+.school-logo {
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: #fff;
+  padding: 4px;
+  margin: 0 auto 10px;
+  display: block;
 }
 
 nav {
@@ -241,9 +252,10 @@ th {
 <body>
 
 <header>
-  <h1>مدرسة النبوية</h1>
+  <img class="school-logo" src="logo_madrasat_al_nabawi.jpg" alt="የመድረሰት አል-ነበዊያ አርማ">
+  <h1>መድረሰት አል-ነበዊያ</h1>
   <p>የተማሪዎች አስተዳደር ሲስተም</p>
-  <p>نظام إدارة الطلاب</p>
+
 </header>
 
 <nav id="mainNav" style="display:none">
@@ -272,7 +284,7 @@ th {
 
 <main id="home">
 <section id="homeSummary">
-  <h2>مدرسة النبوية</h2>
+  <h2>መድረሰት አል-ነበዊያ</h2>
 
   <div class="summary-card">
     <h3>👥 ጠቅላላ ተማሪዎች</h3>
@@ -283,7 +295,7 @@ th {
     <h2>ወደ ሲስተሙ ግባ</h2>
 
     <label>ኢሜይል</label>
-    <input id="email" type="email" placeholder="Email">
+    <input id="email" type="email" placeholder="የኢሜይል አድራሻ">
 
     <label>የይለፍ ቃል</label>
     <input id="password" type="password" placeholder="የይለፍ ቃል">
@@ -299,7 +311,7 @@ th {
 
   <div id="welcomeBox" style="display:none">
     <h2>እንኳን ወደ ሲስተማችን በደህና መጡ</h2>
-    <p>مرحباً بكم في نظام مدرسة النبوية</p>
+    <p>ወደ መድረሰት አል-ነበዊያ ሲስተም እንኳን በደህና መጡ</p>
     <p id="userInfo"></p>
   </div>
 
@@ -309,9 +321,15 @@ th {
     <form id="studentForm">
 
       <label>የተማሪ መለያ ቁጥር</label>
+      <input id="studentNoPreview" type="text" readonly
+        placeholder="ጾታ ሲመርጡ መለያ ቁጥር ይታያል">
+      <small>ሴት፦ NW0001 ተከታታይ፤ ወንድ፦ NM0001 ተከታታይ</small>
 
       <label>ሙሉ ስም</label>
       <input id="fullName" required>
+
+      <label>ዕድሜ</label>
+      <input id="studentAge" type="number" min="1" max="120" required placeholder="ዕድሜ በዓመት">
 
       <label>ጾታ</label>
       <select id="gender" required>
@@ -447,23 +465,15 @@ th {
   >
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin:15px 0;">
-  <button type="button" onclick="exportStudents('all')">
-    📥 ሁሉንም Excel
-  </button>
-
-  <button type="button" onclick="exportStudents('ወንድ')">
-    👨 ወንዶች Excel
+    <button type="button" onclick="exportStudents('ወንድ')">
+    👨 ወንዶች ፋይል አውርድ
   </button>
 
   <button type="button" onclick="exportStudents('ሴት')">
-    👩 ሴቶች Excel
+    👩 ሴቶች ፋይል አውርድ
   </button>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin:15px 0;">
-
-  <button type="button" onclick="filterStudents('all')">
-    👥 ሁሉም
-  </button>
 
   <button type="button" onclick="filterStudents('ወንድ')">
     👨 ወንዶች
@@ -483,6 +493,8 @@ th {
             <th>መለያ ቁጥር</th>
             <th>ፎቶ</th>
             <th>ሙሉ ስም</th>
+            <th>ዕድሜ</th>
+            <th>የተመዘገበበት ቀን</th>
             <th>ጾታ</th>
             <th>የትምህርት ደረጃ</th>
             <th>የወላጅ ስልክ</th>
@@ -493,7 +505,7 @@ th {
 
         <tbody id="studentsTableBody">
           <tr>
-            <td colspan="9">መጀመሪያ ወደ ሲስተሙ ግባ።</td>
+            <td colspan="11">መጀመሪያ ወደ ሲስተሙ ግባ።</td>
           </tr>
         </tbody>
       </table>
@@ -547,11 +559,12 @@ th {
           <th>የተከፈለ ብር</th>
           <th>የክፍያ ቀን</th>
           <th>ደረሰኝ ቁጥር</th>
+          <th>ማስተካከያ</th>
         </tr>
       </thead>
       <tbody id="paymentsTableBody">
         <tr>
-          <td colspan="7">የክፍያ መረጃ በመጫን ላይ...</td>
+          <td colspan="8">የክፍያ መረጃ በመጫን ላይ...</td>
         </tr>
       </tbody>
     </table>
@@ -638,7 +651,7 @@ th {
   <p id="resetMessage"></p>
 </div>
 
-<footer>مدرسة النبوية © 2026</footer>
+<footer>መድረሰት አል-ነበዊያ © 2026</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -770,7 +783,6 @@ photoInput.addEventListener("change", function() {
 
 /* መግቢያ */
   
-  alert("JAVASCRIPT LOADED");
 function searchStudents() {
   const input = document
     .getElementById("studentSearch")
@@ -791,12 +803,6 @@ function searchStudents() {
   });
   }
   window.login = async function() {
-    window.checkLogin = function() {
-  alert("LOGIN IS AVAILABLE");
-};
-    
-  alert("LOGIN FUNCTION WORKS");
-    
 const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
   const message = document.getElementById("message");
@@ -933,6 +939,43 @@ db.auth.onAuthStateChange((event, session) => {
   }
 });
 
+/* በጾታ መሠረት ቀጣይ የተማሪ መለያ ቁጥር ማመንጨት */
+async function generateNextStudentNumber(gender) {
+  const prefix = gender === "ሴት" ? "NW" : gender === "ወንድ" ? "NM" : "";
+  if (!prefix) return "";
+
+  const { data, error } = await db
+    .from("students")
+    .select("student_no")
+    .like("student_no", prefix + "%")
+    .order("student_no", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  const lastNumber = data?.student_no
+    ? parseInt(String(data.student_no).slice(2), 10) || 0
+    : 0;
+
+  return prefix + String(lastNumber + 1).padStart(4, "0");
+}
+
+document.getElementById("gender").addEventListener("change", async function () {
+  const preview = document.getElementById("studentNoPreview");
+  preview.value = "";
+  if (!this.value) return;
+
+  preview.placeholder = "መለያ ቁጥር በማዘጋጀት ላይ...";
+  try {
+    preview.value = await generateNextStudentNumber(this.value);
+    preview.placeholder = "";
+  } catch (error) {
+    preview.placeholder = "መለያ ቁጥር ማምጣት አልተቻለም";
+    console.error("የተማሪ መለያ ቁጥር ስህተት:", error);
+  }
+});
+
 /* ተማሪ መመዝገብ */
 
 document.getElementById("studentForm").addEventListener("submit", async function(e) {
@@ -999,8 +1042,18 @@ message.textContent = "እየተመዘገበ ነው...";
       if (uploadError) throw uploadError;
     }
 
+    const studentNo = await generateNextStudentNumber(
+      document.getElementById("gender").value
+    );
+
+    if (!studentNo) {
+      throw new Error("እባክዎ የተማሪውን ጾታ ይምረጡ።");
+    }
+
     const student = {
+      student_no: studentNo,
       full_name: document.getElementById("fullName").value.trim(),
+      age: Number(document.getElementById("studentAge").value),
       gender: document.getElementById("gender").value,
       parent_name: document.getElementById("parentName").value.trim(),
       parent_phone: document.getElementById("parentPhone").value.trim(),
@@ -1020,6 +1073,7 @@ message.textContent = "እየተመዘገበ ነው...";
     message.textContent = "ተማሪው በተሳካ ሁኔታ ተመዝግቧል።";
 
     this.reset();
+    document.getElementById("studentNoPreview").value = "";
     if (photoPreview) {
   photoPreview.style.display = "none";
   }
@@ -1046,6 +1100,13 @@ async function editStudent(student) {
 
   if (fullName === null) return;
 
+  const age = prompt("አዲስ ዕድሜ:", student.age ?? "");
+  if (age === null) return;
+  if (!Number.isInteger(Number(age)) || Number(age) < 1 || Number(age) > 120) {
+    alert("ዕድሜ ከ1 እስከ 120 መሆን አለበት።");
+    return;
+  }
+
   const phone = prompt(
     "አዲስ የወላጅ ስልክ:",
     student.parent_phone
@@ -1057,6 +1118,7 @@ async function editStudent(student) {
     .from("students")
     .update({
       full_name: fullName.trim(),
+      age: Number(age),
       parent_phone: phone.trim()
     })
     .eq("id", student.id);
@@ -1112,13 +1174,13 @@ if (!tbody || !message) {
   }
   const { data: students, error } = await db
     .from("students")
-    .select("id, student_no, full_name, gender, class_level, parent_phone, photo_path")
+    .select("id, student_no, full_name, age, created_at, gender, class_level, parent_phone, photo_path")
     .eq("is_active", true)
     .order("created_at", { ascending: false });
 
   if (error) {
     tbody.innerHTML =
-      '<tr><td colspan="9">መረጃ ማምጣት አልተቻለም።</td></tr>';
+      '<tr><td colspan="11">መረጃ ማምጣት አልተቻለም።</td></tr>';
     message.textContent = "ስህተት፦ " + error.message;
     return;
   }
@@ -1131,7 +1193,7 @@ if (totalElement) {
 
   if (!students || students.length === 0) {
     tbody.innerHTML =
-      '<tr><td colspan="9">ምንም ተማሪ አልተመዘገበም።</td></tr>';
+      '<tr><td colspan="11">ምንም ተማሪ አልተመዘገበም።</td></tr>';
     message.textContent = "";
     const countElement = document.getElementById("studentCount");
 
@@ -1188,6 +1250,8 @@ for (const [index, student] of filteredStudents.entries()) {
 
     [
       student.full_name,
+      student.age ?? "",
+      student.created_at ? formatEthiopianDate(student.created_at) : "",
       student.gender,
       student.class_level,
       student.parent_phone
@@ -1368,12 +1432,6 @@ const paidAt = ethiopianToGregorian(
   Number(feeMonth),
   1
 );
-
-const feeMonthGregorian = ethiopianToGregorian(
-  Number(feeYear),
-  Number(feeMonth),
-  1
-);
     const { error } = await db
       .from("payments")
       .insert({
@@ -1411,7 +1469,7 @@ async function loadPaymentHistory() {
   if (currentRole !== "admin") return;
 
   tbody.innerHTML =
-    '<tr><td colspan="7">መረጃ በመጫን ላይ...</td></tr>';
+    '<tr><td colspan="8">መረጃ በመጫን ላይ...</td></tr>';
 
   const { data: payments, error } = await db
     .from("payments")
@@ -1421,6 +1479,8 @@ async function loadPaymentHistory() {
       amount,
       paid_at,
       receipt_no,
+      payment_method,
+      note,
       students (
   student_no,
   full_name,
@@ -1431,7 +1491,7 @@ async function loadPaymentHistory() {
 
   if (error) {
     tbody.innerHTML =
-      '<tr><td colspan="7">መረጃ ማምጣት አልተቻለም።</td></tr>';
+      '<tr><td colspan="8">መረጃ ማምጣት አልተቻለም።</td></tr>';
     message.textContent = "ስህተት፦ " + error.message;
     return;
   }
@@ -1440,7 +1500,7 @@ async function loadPaymentHistory() {
 
   if (!payments || payments.length === 0) {
     tbody.innerHTML =
-      '<tr><td colspan="7">የክፍያ ታሪክ የለም።</td></tr>';
+      '<tr><td colspan="8">የክፍያ ታሪክ የለም።</td></tr>';
     message.textContent = "";
     return;
   }
@@ -1471,12 +1531,73 @@ filteredPayments.forEach((payment, index) => {
       tr.appendChild(td);
     });
 
+    const actionCell = document.createElement("td");
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.textContent = "አስተካክል";
+    editButton.onclick = () => editPayment(payment);
+    actionCell.appendChild(editButton);
+    tr.appendChild(actionCell);
+
     tbody.appendChild(tr);
   });
 
   message.textContent =
   "የታዩ ክፍያዎች፦ " + filteredPayments.length;
                        }
+/* የክፍያ ታሪክ ማስተካከያ */
+async function editPayment(payment) {
+  if (currentRole !== "admin") {
+    alert("የክፍያ ታሪክን ማስተካከል Admin ብቻ ይችላል።");
+    return;
+  }
+
+  const amountText = prompt("አዲስ የተከፈለ ብር:", String(payment.amount));
+  if (amountText === null) return;
+  const amount = Number(amountText);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    alert("የክፍያ መጠኑ ከ0 በላይ መሆን አለበት።");
+    return;
+  }
+
+  const feeMonth = prompt("የክፍያ ወር (YYYY-MM-DD):", String(payment.fee_month || "").slice(0, 10));
+  if (feeMonth === null) return;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(feeMonth)) {
+    alert("የክፍያ ወርን YYYY-MM-DD ቅርጽ አስገባ።");
+    return;
+  }
+
+  const paidAt = prompt("የከፈለበት ቀን (YYYY-MM-DD):", String(payment.paid_at || "").slice(0, 10));
+  if (paidAt === null) return;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(paidAt)) {
+    alert("የክፍያ ቀንን YYYY-MM-DD ቅርጽ አስገባ።");
+    return;
+  }
+
+  const receiptNo = prompt("ደረሰኝ ቁጥር:", payment.receipt_no || "");
+  if (receiptNo === null) return;
+  const method = prompt("የክፍያ ዘዴ:", payment.payment_method || "");
+  if (method === null) return;
+  const note = prompt("ማስታወሻ:", payment.note || "");
+  if (note === null) return;
+
+  const { error } = await db.from("payments").update({
+    amount,
+    fee_month: feeMonth,
+    paid_at: paidAt,
+    receipt_no: receiptNo.trim() || null,
+    payment_method: method.trim() || null,
+    note: note.trim() || null
+  }).eq("id", payment.id);
+
+  if (error) {
+    alert("የክፍያ ታሪኩን ማስተካከል አልተቻለም፦ " + error.message);
+    return;
+  }
+  alert("የክፍያ ታሪኩ ተስተካክሏል።");
+  await loadPaymentHistory();
+}
+
   /* የወር ክፍያ ሪፖርት */
 let selectedReportGender = "all";
 
@@ -1745,22 +1866,6 @@ for (const student of students || []) {
   } else if (student.gender === "ሴት") {
     femaleDebt += debt;
   }
-  }
-
-    const expected = months * Number(student.monthly_fee);
-
-    const paid = (payments || []).reduce(
-      (sum, payment) => sum + Number(payment.amount || 0),
-      0
-    );
-
-    const debt = Math.max(0, expected - paid);
-
-    if (student.gender === "ወንድ") {
-      maleDebt += debt;
-    } else if (student.gender === "ሴት") {
-      femaleDebt += debt;
-    }
   }
 
   maleElement.textContent =
