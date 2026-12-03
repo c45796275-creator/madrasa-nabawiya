@@ -811,7 +811,13 @@ document.getElementById("studentForm").addEventListener("submit", async function
   e.preventDefault();
 
   const message = document.getElementById("studentMessage");
-  message.textContent = "እየተመዘገበ ነው...";
+
+if (!message) {
+  alert("studentMessage አልተገኘም።");
+  return;
+}
+
+message.textContent = "እየተመዘገበ ነው...";
 
   let uploadedPath = null;
 
