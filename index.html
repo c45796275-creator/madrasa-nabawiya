@@ -645,7 +645,34 @@ th {
 <script>
 const SUPABASE_URL = "https://xbieponraruxntseddbm.supabase.co";
 const SUPABASE_KEY = "sb_publishable_j_UJXstLR8gZoMoU84GivQ_yc-JQR3G";
+function ethiopianToGregorian(year, month, day) {
+  const maxDay = month === 13
+    ? (year % 4 === 3 ? 6 : 5)
+    : 30;
 
+  if (
+    !Number.isInteger(year) ||
+    !Number.isInteger(month) ||
+    !Number.isInteger(day) ||
+    year < 1900 ||
+    month < 1 || month > 13 ||
+    day < 1 || day > maxDay
+  ) {
+    throw new Error("የኢትዮጵያ ቀን ትክክል አይደለም።");
+  }
+
+  const startDay = year % 4 === 0 ? 12 : 11;
+
+  const date = new Date(
+    year + 7,
+    8,
+    startDay + (month - 1) * 30 + day - 1
+  );
+
+  return date.getFullYear() + "-" +
+    String(date.getMonth() + 1).padStart(2, "0") + "-" +
+    String(date.getDate()).padStart(2, "0");
+  }
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentRole = null;
