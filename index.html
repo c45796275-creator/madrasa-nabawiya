@@ -1667,42 +1667,85 @@ async function loadStudentDebt() {
     return;
   }
 
-  const now = new Date();
-  const currentMonth =
-    now.getFullYear() + "-" +
-    String(now.getMonth() + 1).padStart(2, "0");
+  const todayParts = new Intl.DateTimeFormat(
+  "en-US-u-ca-ethiopic",
+  {
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    timeZone: "Africa/Addis_Ababa"
+  }
+).formatToParts(new Date());
 
-  let maleDebt = 0;
-  let femaleDebt = 0;
+const getPart = type =>
+  Number(todayParts.find(p => p.type === type).value);
 
-  for (const student of students || []) {
-    if (!student.enrollment_date || !student.monthly_fee) continue;
+const currentYear = getPart("year");
+const currentMonth = getPart("month");
 
-    const start = student.enrollment_date.slice(0, 7);
-    if (start > currentMonth) continue;
+let maleDebt = 0;
+let femaleDebt = 0;
 
-    const [year, month] = start.split("-").map(Number);
-    const months =
-      (now.getFullYear() - year) * 12 +
-      (now.getMonth() + 1 - month) + 1;
+for (const student of students || []) {
+  if (!student.enrollment_date || !student.monthly_fee) continue;
 
-    const nextMonth = new Date(
-      now.getFullYear(),
-      now.getMonth() + 1,
-      1
-    ).toISOString().slice(0, 10);
+  const enrollment = getEthiopianParts(student.enrollment_date);
+  if (!enrollment) continue;
 
-    const { data: payments, error: paymentError } = await db
-      .from("payments")
-      .select("amount")
-      .eq("student_id", student.id)
-      .gte("fee_month", start + "-01")
-      .lt("fee_month", nextMonth);
+  const startIndex = enrollment.year * 13 + enrollment.month;
+  const currentIndex = currentYear * 13 + currentMonth;
 
-    if (paymentError) {
-      message.textContent = "የክፍያ መረጃ ስህተት፦ " + paymentError.message;
-      return;
-    }
+  if (startIndex > currentIndex) continue;
+
+  const months = currentIndex - startIndex + 1;
+
+  const startDate = ethiopianToGregorian(
+    enrollment.year,
+    enrollment.month,
+    1
+  );
+
+  const nextYear = currentMonth === 13
+    ? currentYear + 1
+    : currentYear;
+
+  const nextMonth = currentMonth === 13
+    ? 1
+    : currentMonth + 1;
+
+  const nextDate = ethiopianToGregorian(
+    nextYear,
+    nextMonth,
+    1
+  );
+
+  const { data: payments, error: paymentError } = await db
+    .from("payments")
+    .select("amount")
+    .eq("student_id", student.id)
+    .gte("fee_month", startDate)
+    .lt("fee_month", nextDate);
+
+  if (paymentError) {
+    message.textContent = "የክፍያ መረጃ ስህተት፦ " + paymentError.message;
+    return;
+  }
+
+  const expected = months * Number(student.monthly_fee);
+
+  const paid = (payments || []).reduce(
+    (sum, payment) => sum + Number(payment.amount || 0),
+    0
+  );
+
+  const debt = Math.max(0, expected - paid);
+
+  if (student.gender === "ወንድ") {
+    maleDebt += debt;
+  } else if (student.gender === "ሴት") {
+    femaleDebt += debt;
+  }
+  }
 
     const expected = months * Number(student.monthly_fee);
 
