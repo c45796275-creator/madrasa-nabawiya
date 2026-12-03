@@ -1252,7 +1252,7 @@ const feeMonth =
       .from("payments")
       .insert({
         student_id: student.id,
-        fee_month: feeMonth + "-01",
+        fee_month: feeYear + "-" + feeMonth,
         amount: amount,
         paid_at: paidAt,
         receipt_no: receiptNo || null,
