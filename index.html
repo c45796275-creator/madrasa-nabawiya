@@ -1288,7 +1288,7 @@ const feeMonthGregorian = ethiopianToGregorian(
       .from("payments")
       .insert({
         student_id: student.id,
-        fee_month: feeYear + "-" + feeMonth,
+        fee_month: feeMonthGregorian,
         amount: amount,
         paid_at: paidAt,
         receipt_no: receiptNo || null,
