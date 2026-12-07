@@ -442,9 +442,10 @@ function enterSchool(){
     <a class="menu-home" href="#home" onclick="showSection('homeSummary'); return false;">⌂ ዋና ገጽ</a>
 
     <details class="menu-group">
-      <summary>👨‍🎓 የተማሪ አስተዳደር</summary>
-      <a href="#students" onclick="showSection('students'); return false;">＋ ተማሪ መመዝገቢያ</a>
-      <a href="#studentList" onclick="showSection('studentList'); return false;">☷ የተማሪ ዝርዝር</a>
+  <summary>👨‍🎓 የተማሪ አስተዳደር</summary>
+  <a href="#students" onclick="showSection('students'); return false;">＋ ተማሪ መመዝገቢያ</a>
+  <a href="#studentList" onclick="showSection('studentList'); return false;">☷ የተማሪ ዝርዝር</a>
+  <a href="#attendance" onclick="showSection('attendance'); return false;">📋 የመገኘት መመዝገቢያ</a>
     </details>
 
     <details class="menu-group">
@@ -589,6 +590,36 @@ function enterSchool(){
     <p id="studentMessage" class="message"></p>
   </section>
 
+  <section id="attendance">
+  <h2>📋 የተማሪ መገኘት መመዝገቢያ</h2>
+
+  <label>የተማሪ ቁጥር</label>
+  <input id="attendanceStudentNo" type="text"
+    placeholder="ለምሳሌ NM0001">
+
+  <label>የኢትዮጵያ ቀን (ቀን/ወር/ዓመት)</label>
+  <input id="attendanceDateEth" type="text"
+    placeholder="1/12/2019">
+
+  <label>የመገኘት ሁኔታ</label>
+  <select id="attendanceStatus">
+    <option value="present">ተገኝቷል</option>
+    <option value="absent">ቀርቷል</option>
+    <option value="late">ዘግይቷል</option>
+    <option value="excused">በፈቃድ ቀርቷል</option>
+  </select>
+
+  <label>ማስታወሻ (አማራጭ)</label>
+  <textarea id="attendanceNote"
+    placeholder="ማስታወሻ..."></textarea>
+
+  <button type="button" onclick="saveAttendance()">
+    መገኘት መዝግብ
+  </button>
+
+  <p id="attendanceMessage" class="message"></p>
+  </section>
+  
   <section id="fees" style="display:none">
     <h2>💰 የወርሃዊ ክፍያ</h2>
 
@@ -1103,6 +1134,7 @@ if (currentRole === "admin") {
   "students",
   "fees",
   "studentList",
+  "attendance",
   "paymentHistory",
   "monthlyReport",
   "studentDebt",
@@ -2131,6 +2163,82 @@ function filterPaymentHistory() {
       matchesStudent && matchesMonth ? "" : "none";
   });
   }
+  async function saveAttendance() {
+  const studentNo = document
+    .getElementById("attendanceStudentNo")
+    .value.trim();
+
+  const ethDate = document
+    .getElementById("attendanceDateEth")
+    .value.trim();
+
+  const status = document
+    .getElementById("attendanceStatus")
+    .value;
+
+  const note = document
+    .getElementById("attendanceNote")
+    .value.trim();
+
+  const message = document.getElementById("attendanceMessage");
+
+  if (currentRole !== "admin" && currentRole !== "teacher") {
+    message.textContent = "Admin ወይም Teacher ብቻ መመዝገብ ይችላል።";
+    return;
+  }
+
+  if (!studentNo || !ethDate) {
+    message.textContent = "የተማሪ ቁጥርና ቀን ያስገቡ።";
+    return;
+  }
+
+  try {
+    const dateParts = ethDate.split("/").map(Number);
+
+    if (dateParts.length !== 3) {
+      throw new Error("ቀኑን በቀን/ወር/ዓመት ቅርጽ ያስገቡ።");
+    }
+
+    const [day, month, year] = dateParts;
+    const attendanceDate = ethiopianToGregorian(year, month, day);
+
+    const { data: student, error: studentError } = await db
+      .from("students")
+      .select("id, student_no, full_name")
+      .eq("student_no", studentNo)
+      .maybeSingle();
+
+    if (studentError) throw studentError;
+
+    if (!student) {
+      throw new Error("ይህ የተማሪ ቁጥር አልተገኘም።");
+    }
+
+    const { error } = await db
+      .from("attendance_records")
+      .upsert({
+        student_id: student.id,
+        attendance_date: attendanceDate,
+        status,
+        note: note || null
+      }, {
+        onConflict: "student_id,attendance_date"
+      });
+
+    if (error) throw error;
+
+    message.textContent =
+      "የ" + student.full_name + " መገኘት በተሳካ ሁኔታ ተመዝግቧል።";
+
+    document.getElementById("attendanceStudentNo").value = "";
+    document.getElementById("attendanceNote").value = "";
+
+  } catch (error) {
+    console.error("Attendance save error:", error);
+    message.textContent =
+      "ስህተት፦ " + (error.message || "መመዝገብ አልተቻለም።");
+  }
+      }
 </script>
 
 </body>
