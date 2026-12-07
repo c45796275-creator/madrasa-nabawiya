@@ -2286,30 +2286,71 @@ function filterPaymentHistory() {
     female: 0
   };
 
+  const classes = {};
+
   for (const record of records) {
     counts[record.status]++;
 
-    const gender = record.students?.gender;
+    const student = record.students || {};
+    const gender = student.gender;
+    const className = student.class_level || "ክፍል አልተመደበም";
 
     if (gender === "ወንድ") counts.male++;
     if (gender === "ሴት") counts.female++;
+
+    if (!classes[className]) {
+      classes[className] = {
+        present: 0,
+        absent: 0,
+        late: 0,
+        excused: 0
+      };
+    }
+
+    if (classes[className][record.status] !== undefined) {
+      classes[className][record.status]++;
+    }
   }
 
-  const total = records.length;
+  let classRows = "";
+
+  for (const name of Object.keys(classes).sort()) {
+    const c = classes[name];
+
+    classRows += `
+      <tr>
+        <td>${name}</td>
+        <td>${c.present}</td>
+        <td>${c.absent}</td>
+        <td>${c.late}</td>
+        <td>${c.excused}</td>
+      </tr>
+    `;
+  }
 
   return `
-    <div class="summary-card">
-      <h3>ጠቅላላ መዝገቦች፦ ${total}</h3>
-      <p>ተገኝቷል፦ ${counts.present}</p>
-      <p>ቀርቷል፦ ${counts.absent}</p>
-      <p>ዘግይቷል፦ ${counts.late}</p>
-      <p>በፈቃድ ቀርቷል፦ ${counts.excused}</p>
-      <hr>
-      <p>ወንድ፦ ${counts.male}</p>
-      <p>ሴት፦ ${counts.female}</p>
-    </div>
+    <h3>ጠቅላላ መዝገቦች፦ ${records.length}</h3>
+    <p>ተገኝቷል፦ ${counts.present}</p>
+    <p>ቀርቷል፦ ${counts.absent}</p>
+    <p>ዘግይቷል፦ ${counts.late}</p>
+    <p>በፈቃድ ቀርቷል፦ ${counts.excused}</p>
+    <hr>
+    <p>ወንድ፦ ${counts.male}</p>
+    <p>ሴት፦ ${counts.female}</p>
+
+    <h3>📚 በክፍል ደረጃ</h3>
+    <table border="1" cellpadding="6" style="border-collapse:collapse;width:100%">
+      <tr>
+        <th>ክፍል</th>
+        <th>ተገኝቷል</th>
+        <th>ቀርቷል</th>
+        <th>ዘግይቷል</th>
+        <th>በፈቃድ</th>
+      </tr>
+      ${classRows}
+    </table>
   `;
-}
+    }
 
 async function loadDailyAttendanceReport() {
   const output = document.getElementById("dailyAttendanceReport");
@@ -2334,7 +2375,7 @@ async function loadDailyAttendanceReport() {
 
     const { data, error } = await db
       .from("attendance_records")
-      .select("status, student_id, students(gender)")
+      .select("status, student_id, students(gender, class_level)")
       .eq("attendance_date", date);
 
     if (error) throw error;
@@ -2382,7 +2423,7 @@ async function loadMonthlyAttendanceReport() {
 
     const { data, error } = await db
       .from("attendance_records")
-      .select("status, student_id, students(gender)")
+      .select("status, student_id, students(gender, class_level)")
       .gte("attendance_date", startDate)
       .lt("attendance_date", endDate);
 
