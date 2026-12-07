@@ -618,6 +618,43 @@ function enterSchool(){
   </button>
 
   <p id="attendanceMessage" class="message"></p>
+    <hr>
+
+<h2>📊 የመገኘት ሪፖርት</h2>
+
+<h3>የዕለት ሪፖርት</h3>
+
+<label>ቀን (ቀን/ወር/ዓመት)</label>
+<input id="dailyAttendanceDate" type="text"
+  placeholder="28/03/2019">
+
+<button type="button" onclick="loadDailyAttendanceReport()">
+  የዕለት ሪፖርት አሳይ
+</button>
+
+<div id="dailyAttendanceReport">
+  <p>ሪፖርት ለማየት ቀን ያስገቡ።</p>
+</div>
+
+<hr>
+
+<h3>የወር ሪፖርት</h3>
+
+<label>ወር (1–13)</label>
+<input id="monthlyAttendanceMonth" type="number"
+  min="1" max="13" placeholder="3">
+
+<label>ዓመት</label>
+<input id="monthlyAttendanceYear" type="number"
+  min="1900" placeholder="2019">
+
+<button type="button" onclick="loadMonthlyAttendanceReport()">
+  የወር ሪፖርት አሳይ
+</button>
+
+<div id="monthlyAttendanceReport">
+  <p>ሪፖርት ለማየት ወርና ዓመት ያስገቡ።</p>
+</div>
   </section>
   
   <section id="fees" style="display:none">
@@ -2239,6 +2276,125 @@ function filterPaymentHistory() {
       "ስህተት፦ " + (error.message || "መመዝገብ አልተቻለም።");
   }
       }
+  function getAttendanceReportHTML(records) {
+  const counts = {
+    present: 0,
+    absent: 0,
+    late: 0,
+    excused: 0,
+    male: 0,
+    female: 0
+  };
+
+  for (const record of records) {
+    counts[record.status]++;
+
+    const gender = record.students?.gender;
+
+    if (gender === "ወንድ") counts.male++;
+    if (gender === "ሴት") counts.female++;
+  }
+
+  const total = records.length;
+
+  return `
+    <div class="summary-card">
+      <h3>ጠቅላላ መዝገቦች፦ ${total}</h3>
+      <p>ተገኝቷል፦ ${counts.present}</p>
+      <p>ቀርቷል፦ ${counts.absent}</p>
+      <p>ዘግይቷል፦ ${counts.late}</p>
+      <p>በፈቃድ ቀርቷል፦ ${counts.excused}</p>
+      <hr>
+      <p>ወንድ፦ ${counts.male}</p>
+      <p>ሴት፦ ${counts.female}</p>
+    </div>
+  `;
+}
+
+async function loadDailyAttendanceReport() {
+  const output = document.getElementById("dailyAttendanceReport");
+  const value = document.getElementById("dailyAttendanceDate").value.trim();
+
+  if (currentRole !== "admin" && currentRole !== "teacher") {
+    output.textContent = "Admin ወይም Teacher ብቻ ማየት ይችላል።";
+    return;
+  }
+
+  try {
+    const parts = value.split("/").map(Number);
+
+    if (parts.length !== 3 || parts.some(n => !Number.isInteger(n))) {
+      throw new Error("ቀኑን በቀን/ወር/ዓመት ያስገቡ።");
+    }
+
+    const [day, month, year] = parts;
+    const date = ethiopianToGregorian(year, month, day);
+
+    output.textContent = "ሪፖርት በመጫን ላይ...";
+
+    const { data, error } = await db
+      .from("attendance_records")
+      .select("status, student_id, students(gender)")
+      .eq("attendance_date", date);
+
+    if (error) throw error;
+
+    output.innerHTML = getAttendanceReportHTML(data || []);
+
+  } catch (error) {
+    console.error("Daily attendance report error:", error);
+    output.textContent = "ስህተት፦ " + error.message;
+  }
+}
+
+async function loadMonthlyAttendanceReport() {
+  const output = document.getElementById("monthlyAttendanceReport");
+
+  const month = Number(
+    document.getElementById("monthlyAttendanceMonth").value
+  );
+
+  const year = Number(
+    document.getElementById("monthlyAttendanceYear").value
+  );
+
+  if (currentRole !== "admin" && currentRole !== "teacher") {
+    output.textContent = "Admin ወይም Teacher ብቻ ማየት ይችላል።";
+    return;
+  }
+
+  try {
+    if (
+      !Number.isInteger(year) || year < 1900 ||
+      !Number.isInteger(month) || month < 1 || month > 13
+    ) {
+      throw new Error("ትክክለኛ ወርና ዓመት ያስገቡ።");
+    }
+
+    const startDate = ethiopianToGregorian(year, month, 1);
+
+    const nextYear = month === 13 ? year + 1 : year;
+    const nextMonth = month === 13 ? 1 : month + 1;
+
+    const endDate = ethiopianToGregorian(nextYear, nextMonth, 1);
+
+    output.textContent = "ሪፖርት በመጫን ላይ...";
+
+    const { data, error } = await db
+      .from("attendance_records")
+      .select("status, student_id, students(gender)")
+      .gte("attendance_date", startDate)
+      .lt("attendance_date", endDate);
+
+    if (error) throw error;
+
+    output.innerHTML = getAttendanceReportHTML(data || []);
+
+  } catch (error) {
+    console.error("Monthly attendance report error:", error);
+    output.textContent = "ስህተት፦ " + error.message;
+  }
+  }
 </script>
 
 </body>
