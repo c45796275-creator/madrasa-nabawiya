@@ -2749,6 +2749,10 @@ async function editStudentGroup(groupId) {
   if (!Number.isInteger(capacity) || capacity < 1 || capacity > 500) {
     return alert("ገደቡ ከ1 እስከ 500 መሆን አለበት።");
   }
+  const currentCount = cachedGroupMembers.filter(member => member.group_id === groupId).length;
+  if (capacity < currentCount) {
+    return alert(`በዚህ ቡድን ${currentCount} ተማሪዎች አሉ። ገደቡን ከዚህ በታች ማድረግ አይቻልም።`);
+  }
   try {
     const { error } = await db.from("student_groups").update({
       name: name.trim(),
