@@ -315,13 +315,7 @@ body.madrasa-info-home #homeSummary,body.madrasa-info-home #loginBox,body.madras
 </style>
 
 
-/* Dashboard ላይ የመድረሳው ጽሑፎች ብቻ ይታያሉ፤ ብዛት፣ ክፍያና ሪፖርት አይታዩም። */
-#homeSummary { display: none !important; }
-#menuItems a[href="#fees"],
-#menuItems a[href="#paymentHistory"],
-#menuItems a[href="#monthlyReport"],
-#menuItems a[href="#studentDebt"],
-#menuItems a[href="#debtReport"] { display: none !important; }
+/* የክፍያና የሪፖርት ሜኑዎች እንዲታዩ የሚከለክል CSS ተወግዷል። */
 
 
 <style id="landing-page-reference-design">
@@ -1174,15 +1168,15 @@ console.log("LOGIN STARTED");
   document.body.classList.remove("login-screen");
 
   document.getElementById("loginBox").style.display = "none";
-  // የDashboard ዋና ይዘት፦ ስለ መድረሳው ያሉት ጽሑፎች ብቻ
-  document.getElementById("homeSummary").style.display = "none";
+  // ከገባ በኋላ የራዕይና ተልዕኮ ጽሑፎችን ደብቅ፤ ዋናውን Dashboard አሳይ።
+  document.getElementById("madrasaInfo").style.display = "none";
+  document.getElementById("homeSummary").style.display = "block";
   document.getElementById("welcomeBox").style.display = "none";
-  document.getElementById("madrasaInfo").style.display = "block";
   document.getElementById("logoutLink").style.display = "inline";
   document.getElementById("userInfo").textContent =
     "ተጠቃሚ፦ " + profile.full_name + " | ሚና፦ " + profile.role;
   document.getElementById("mainNav").style.display = "block";
-  showSection("madrasaInfo");
+  showSection("homeSummary");
 
   const isTeacher = currentRole === "teacher";
 
