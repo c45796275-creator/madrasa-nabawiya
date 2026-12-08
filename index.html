@@ -461,6 +461,8 @@ function enterSchool(){
       <a href="#debtReport" onclick="showSection('debtReport'); return false;">ጠቅላላ ዕዳ ሪፖርት</a>
     </details>
 
+    <a href="#groupManagement" id="groupManagementLink" onclick="showSection('groupManagement'); return false;" style="display:none">👥 የቡድን አስተዳደር</a>
+
     <a class="menu-logout" href="#" id="logoutLink">↪ ውጣ</a>
   </div>
 </nav>
@@ -903,6 +905,55 @@ function enterSchool(){
   <p id="debtMessage"></p>
   </section>
   
+  <section id="groupManagement" style="display:none">
+    <h2>👥 የቡድን አስተዳደር</h2>
+    <p>25ቱን ቡድኖች ይመልከቱ፣ አዲስ ቡድን ይፍጠሩ፣ ተማሪዎችንና መምህራንን ይመድቡ።</p>
+
+    <div class="card">
+      <h3>➕ አዲስ ቡድን መፍጠር</h3>
+      <label>የቡድን ስም</label>
+      <input id="newGroupName" type="text" placeholder="ለምሳሌ ቡድን 26">
+      <label>መግለጫ (አማራጭ)</label>
+      <input id="newGroupDescription" type="text" placeholder="የቡድኑ መግለጫ">
+      <label>ከፍተኛ የተማሪ ብዛት</label>
+      <input id="newGroupCapacity" type="number" min="1" max="500" value="40">
+      <button type="button" onclick="createStudentGroup()">ቡድን ፍጠር</button>
+      <p id="groupCreateMessage" class="message"></p>
+    </div>
+
+    <div class="card">
+      <h3>📚 የቡድኖች ዝርዝር</h3>
+      <button type="button" onclick="loadGroupManagement()">ዝርዝሩን አድስ</button>
+      <button type="button" onclick="exportGroupReportCSV()">Excel/CSV አውጣ</button>
+      <button type="button" onclick="printGroupReport()">PDF አትም / አስቀምጥ</button>
+      <div id="groupsList" style="overflow-x:auto;margin-top:12px">ቡድኖችን በመጫን ላይ...</div>
+    </div>
+
+    <div class="card">
+      <h3>👨‍🎓 ተማሪን ወደ ቡድን መመደብ / ማዛወር</h3>
+      <label>ተማሪ ይምረጡ</label>
+      <select id="groupStudentSelect"><option value="">ተማሪ ይምረጡ</option></select>
+      <label>የሚመደብበት ቡድን</label>
+      <select id="groupForStudentSelect"><option value="">ቡድን ይምረጡ</option></select>
+      <button type="button" onclick="assignStudentToGroup()">ተማሪውን መድብ / አዛውር</button>
+      <p id="studentGroupMessage" class="message"></p>
+    </div>
+
+    <div class="card">
+      <h3>👨‍🏫 መምህርን ወደ ቡድን መመደብ</h3>
+      <label>መምህር ይምረጡ</label>
+      <select id="groupTeacherSelect"><option value="">መምህር ይምረጡ</option></select>
+      <label>የሚመደብበት ቡድን</label>
+      <select id="groupForTeacherSelect"><option value="">ቡድን ይምረጡ</option></select>
+      <button type="button" onclick="assignTeacherToGroup()">መምህሩን መድብ</button>
+      <p id="teacherGroupMessage" class="message"></p>
+      <h3>የመምህራን የቡድን ምደባ</h3>
+      <div id="teacherAssignmentsList" style="overflow-x:auto">ምደባዎችን በመጫን ላይ...</div>
+      <h3>🕘 የተማሪ / መምህር የቡድን ለውጥ ታሪክ</h3>
+      <div id="groupHistoryList" style="overflow-x:auto">ታሪኩን በመጫን ላይ...</div>
+    </div>
+  </section>
+
   <section id="debtReport">
   <h2>📊 የጠቅላላ ዕዳ ሪፖርት</h2>
 
@@ -1147,6 +1198,9 @@ if (feeCard) {
   document.getElementById("fees").style.display =
     isTeacher ? "none" : "";
 
+  const groupLink = document.getElementById("groupManagementLink");
+  if (groupLink) groupLink.style.display = currentRole === "admin" ? "block" : "none";
+
   await loadStudents();
 
 if (currentRole === "admin") {
@@ -1164,6 +1218,10 @@ if (currentRole === "admin") {
     menu.style.display === "none" ? "block" : "none";
   }
   function showSection(sectionId) {
+  if (sectionId === "groupManagement" && currentRole !== "admin") {
+    alert("የቡድን አስተዳደርን Admin ብቻ መጠቀም ይችላል።");
+    return;
+  }
   const sections = [
   "madrasaInfo",
   "homeSummary",
@@ -1175,7 +1233,8 @@ if (currentRole === "admin") {
   "paymentHistory",
   "monthlyReport",
   "studentDebt",
-  "debtReport"
+  "debtReport",
+  "groupManagement"
 ];
 
   sections.forEach(id => {
@@ -2436,6 +2495,326 @@ async function loadMonthlyAttendanceReport() {
     output.textContent = "ስህተት፦ " + error.message;
   }
   }
+
+/* የቡድን አስተዳደር - Admin ብቻ */
+let cachedStudentGroups = [];
+let cachedGroupStudents = [];
+let cachedGroupTeachers = [];
+let cachedGroupMembers = [];
+let cachedTeacherAssignments = [];
+
+function escapeGroupHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[ch]));
+}
+
+async function loadGroupManagement() {
+  if (currentRole !== "admin") {
+    alert("የቡድን አስተዳደርን Admin ብቻ መጠቀም ይችላል።");
+    return;
+  }
+
+  const groupsBox = document.getElementById("groupsList");
+  const teacherBox = document.getElementById("teacherAssignmentsList");
+  if (groupsBox) groupsBox.textContent = "ቡድኖችን በመጫን ላይ...";
+
+  try {
+    const [groupsRes, studentsRes, teachersRes, membersRes, assignmentsRes, historyRes] =
+      await Promise.all([
+        db.from("student_groups").select("id,name,description,is_active,created_at,max_students").order("created_at", { ascending: true }),
+        db.from("students").select("id,student_no,full_name").order("student_no"),
+        db.from("profiles").select("id,full_name").eq("role", "teacher").order("full_name"),
+        db.from("student_group_members").select("group_id,student_id"),
+        db.from("teacher_group_assignments").select("group_id,teacher_id"),
+        db.from("group_assignment_history").select("id,entity_type,entity_name,from_group_name,to_group_name,action,created_at").order("created_at", { ascending: false }).limit(100)
+      ]);
+
+    for (const result of [groupsRes, studentsRes, teachersRes, membersRes, assignmentsRes, historyRes]) {
+      if (result.error) throw result.error;
+    }
+
+    cachedStudentGroups = groupsRes.data || [];
+    cachedGroupStudents = studentsRes.data || [];
+    cachedGroupTeachers = teachersRes.data || [];
+    cachedGroupMembers = membersRes.data || [];
+    cachedTeacherAssignments = assignmentsRes.data || [];
+
+    const groupById = Object.fromEntries(cachedStudentGroups.map(g => [g.id, g]));
+    const studentById = Object.fromEntries(cachedGroupStudents.map(st => [st.id, st]));
+    const teacherById = Object.fromEntries(cachedGroupTeachers.map(t => [t.id, t]));
+
+    const groupSelects = ["groupForStudentSelect", "groupForTeacherSelect"];
+    groupSelects.forEach(id => {
+      const select = document.getElementById(id);
+      if (!select) return;
+      const oldValue = select.value;
+      select.innerHTML = '<option value="">ቡድን ይምረጡ</option>' +
+        cachedStudentGroups.filter(g => g.is_active).map(g =>
+          `<option value="${g.id}">${escapeGroupHTML(g.name)}</option>`
+        ).join("");
+      if (cachedStudentGroups.some(g => g.id === oldValue)) select.value = oldValue;
+    });
+
+    const studentSelect = document.getElementById("groupStudentSelect");
+    if (studentSelect) {
+      const oldValue = studentSelect.value;
+      studentSelect.innerHTML = '<option value="">ተማሪ ይምረጡ</option>' +
+        cachedGroupStudents.map(st =>
+          `<option value="${st.id}">${escapeGroupHTML(st.student_no)} — ${escapeGroupHTML(st.full_name)}</option>`
+        ).join("");
+      if (cachedGroupStudents.some(st => st.id === oldValue)) studentSelect.value = oldValue;
+    }
+
+    const teacherSelect = document.getElementById("groupTeacherSelect");
+    if (teacherSelect) {
+      const oldValue = teacherSelect.value;
+      teacherSelect.innerHTML = '<option value="">መምህር ይምረጡ</option>' +
+        cachedGroupTeachers.map(t =>
+          `<option value="${t.id}">${escapeGroupHTML(t.full_name)}</option>`
+        ).join("");
+      if (cachedGroupTeachers.some(t => t.id === oldValue)) teacherSelect.value = oldValue;
+    }
+
+    const memberCount = {};
+    cachedGroupMembers.forEach(m => {
+      memberCount[m.group_id] = (memberCount[m.group_id] || 0) + 1;
+    });
+
+    if (groupsBox) {
+      groupsBox.innerHTML = cachedStudentGroups.length
+        ? `<table><thead><tr><th>ቡድን</th><th>ተማሪዎች</th><th>ገደብ</th><th>ሁኔታ</th><th>አስተዳደር</th></tr></thead><tbody>${
+            cachedStudentGroups.map(g =>
+              `<tr>
+                <td>${escapeGroupHTML(g.name)}</td>
+                <td>${memberCount[g.id] || 0}</td>
+                <td>${Number(g.max_students || 40)}</td>
+                <td>${g.is_active ? "ንቁ" : "ቦዝኗል"}</td>
+                <td>
+                  <button type="button" onclick="editStudentGroup('${g.id}')">ስም/ገደብ ቀይር</button>
+                  <button type="button" onclick="toggleStudentGroup('${g.id}',${g.is_active ? "false" : "true"})">${g.is_active ? "አቦዝን" : "አንቃ"}</button>
+                </td>
+              </tr>`
+            ).join("")
+          }</tbody></table>`
+        : "ምንም ቡድን አልተገኘም።";
+    }
+
+    if (teacherBox) {
+      const assignments = assignmentsRes.data || [];
+      teacherBox.innerHTML = assignments.length
+        ? `<table><thead><tr><th>መምህር</th><th>ቡድን</th><th>ማስወገድ</th></tr></thead><tbody>${
+            assignments.map(a => {
+              const teacher = teacherById[a.teacher_id];
+              const group = groupById[a.group_id];
+              if (!teacher || !group) return "";
+              return `<tr><td>${escapeGroupHTML(teacher.full_name)}</td><td>${escapeGroupHTML(group.name)}</td><td><button type="button" onclick="removeTeacherFromGroup('${a.group_id}','${a.teacher_id}')">አስወግድ</button></td></tr>`;
+            }).join("")
+          }</tbody></table>`
+        : "ገና ምንም የመምህር ምደባ የለም።";
+    }
+
+    const historyBox = document.getElementById("groupHistoryList");
+    if (historyBox) {
+      const history = historyRes.data || [];
+      historyBox.innerHTML = history.length
+        ? `<table><thead><tr><th>ቀን</th><th>ዓይነት</th><th>ስም</th><th>ከ</th><th>ወደ</th><th>ድርጊት</th></tr></thead><tbody>${
+            history.map(h => `<tr>
+              <td>${escapeGroupHTML(new Date(h.created_at).toLocaleString("am-ET"))}</td>
+              <td>${h.entity_type === "student" ? "ተማሪ" : "መምህር"}</td>
+              <td>${escapeGroupHTML(h.entity_name)}</td>
+              <td>${escapeGroupHTML(h.from_group_name || "—")}</td>
+              <td>${escapeGroupHTML(h.to_group_name || "—")}</td>
+              <td>${escapeGroupHTML(h.action)}</td>
+            </tr>`).join("")
+          }</tbody></table>`
+        : "ገና የቡድን ለውጥ ታሪክ የለም።";
+    }
+  } catch (error) {
+    console.error("Group management load error:", error);
+    if (groupsBox) groupsBox.textContent = "ስህተት፦ " + (error.message || "መረጃውን መጫን አልተቻለም።");
+    if (teacherBox) teacherBox.textContent = "የመምህር ምደባ መጫን አልተቻለም።";
+  }
+}
+
+async function createStudentGroup() {
+  const message = document.getElementById("groupCreateMessage");
+  if (currentRole !== "admin") return;
+  const name = document.getElementById("newGroupName").value.trim();
+  const description = document.getElementById("newGroupDescription").value.trim();
+  const capacity = Number(document.getElementById("newGroupCapacity").value || 40);
+  if (!Number.isInteger(capacity) || capacity < 1 || capacity > 500) {
+    message.textContent = "የተማሪ ገደቡ ከ1 እስከ 500 መሆን አለበት።";
+    return;
+  }
+  if (!name) {
+    message.textContent = "እባክዎ የቡድኑን ስም ያስገቡ።";
+    return;
+  }
+  message.textContent = "ቡድኑን በመፍጠር ላይ...";
+  try {
+    const { error } = await db.from("student_groups").insert({
+      name,
+      description: description || null,
+      is_active: true,
+      max_students: capacity
+    });
+    if (error) throw error;
+    message.textContent = "አዲሱ ቡድን ተፈጥሯል።";
+    document.getElementById("newGroupName").value = "";
+    document.getElementById("newGroupDescription").value = "";
+    document.getElementById("newGroupCapacity").value = "40";
+    await loadGroupManagement();
+  } catch (error) {
+    console.error("Create group error:", error);
+    message.textContent = "ስህተት፦ " + (error.message || "ቡድኑን መፍጠር አልተቻለም።");
+  }
+}
+
+async function assignStudentToGroup() {
+  const message = document.getElementById("studentGroupMessage");
+  if (currentRole !== "admin") return;
+  const studentId = document.getElementById("groupStudentSelect").value;
+  const groupId = document.getElementById("groupForStudentSelect").value;
+  if (!studentId || !groupId) {
+    message.textContent = "ተማሪና ቡድን ይምረጡ።";
+    return;
+  }
+  message.textContent = "ተማሪውን በመመደብ ላይ...";
+  try {
+    const { error } = await db.from("student_group_members").upsert(
+      { student_id: studentId, group_id: groupId },
+      { onConflict: "student_id" }
+    );
+    if (error) throw error;
+    message.textContent = "ተማሪው በተሳካ ሁኔታ ተመድቧል / ወደ አዲሱ ቡድን ተዛውሯል።";
+    await loadGroupManagement();
+  } catch (error) {
+    console.error("Assign student group error:", error);
+    message.textContent = "ስህተት፦ " + (error.message || "ተማሪውን መመደብ አልተቻለም።");
+  }
+}
+
+async function assignTeacherToGroup() {
+  const message = document.getElementById("teacherGroupMessage");
+  if (currentRole !== "admin") return;
+  const teacherId = document.getElementById("groupTeacherSelect").value;
+  const groupId = document.getElementById("groupForTeacherSelect").value;
+  if (!teacherId || !groupId) {
+    message.textContent = "መምህርና ቡድን ይምረጡ።";
+    return;
+  }
+  message.textContent = "መምህሩን በመመደብ ላይ...";
+  try {
+    const { error } = await db.from("teacher_group_assignments").upsert(
+      { teacher_id: teacherId, group_id: groupId },
+      { onConflict: "group_id,teacher_id", ignoreDuplicates: true }
+    );
+    if (error) throw error;
+    message.textContent = "መምህሩ በቡድኑ ተመድቧል።";
+    await loadGroupManagement();
+  } catch (error) {
+    console.error("Assign teacher group error:", error);
+    message.textContent = "ስህተት፦ " + (error.message || "መምህሩን መመደብ አልተቻለም።");
+  }
+}
+
+async function removeTeacherFromGroup(groupId, teacherId) {
+  if (currentRole !== "admin") return;
+  if (!confirm("ይህን መምህር ከዚህ ቡድን ማስወገድ ይፈልጋሉ?")) return;
+  try {
+    const { error } = await db.from("teacher_group_assignments")
+      .delete()
+      .eq("group_id", groupId)
+      .eq("teacher_id", teacherId);
+    if (error) throw error;
+    await loadGroupManagement();
+  } catch (error) {
+    console.error("Remove teacher group error:", error);
+    alert("ስህተት፦ " + (error.message || "ምደባውን ማስወገድ አልተቻለም።"));
+  }
+}
+
+
+async function editStudentGroup(groupId) {
+  if (currentRole !== "admin") return;
+  const group = cachedStudentGroups.find(g => g.id === groupId);
+  if (!group) return;
+  const name = prompt("አዲሱን የቡድን ስም ያስገቡ፦", group.name);
+  if (name === null) return;
+  if (!name.trim()) return alert("የቡድን ስም ባዶ መሆን አይችልም።");
+  const capacityText = prompt("የቡድኑን ከፍተኛ የተማሪ ብዛት ያስገቡ፦", String(group.max_students || 40));
+  if (capacityText === null) return;
+  const capacity = Number(capacityText);
+  if (!Number.isInteger(capacity) || capacity < 1 || capacity > 500) {
+    return alert("ገደቡ ከ1 እስከ 500 መሆን አለበት።");
+  }
+  try {
+    const { error } = await db.from("student_groups").update({
+      name: name.trim(),
+      max_students: capacity
+    }).eq("id", groupId);
+    if (error) throw error;
+    alert("የቡድኑ መረጃ ተቀይሯል።");
+    await loadGroupManagement();
+  } catch (error) {
+    alert("ስህተት፦ " + (error.message || "የቡድኑን መረጃ መቀየር አልተቻለም።"));
+  }
+}
+
+async function toggleStudentGroup(groupId, makeActive) {
+  if (currentRole !== "admin") return;
+  const group = cachedStudentGroups.find(g => g.id === groupId);
+  if (!group) return;
+  const action = makeActive ? "ማንቃት" : "ማቦዘን";
+  if (!confirm(`"${group.name}" ቡድን ${action} ይፈልጋሉ?`)) return;
+  try {
+    const { error } = await db.from("student_groups").update({ is_active: makeActive }).eq("id", groupId);
+    if (error) throw error;
+    await loadGroupManagement();
+  } catch (error) {
+    alert("ስህተት፦ " + (error.message || "የቡድኑን ሁኔታ መቀየር አልተቻለም።"));
+  }
+}
+
+function exportGroupReportCSV() {
+  if (currentRole !== "admin") return;
+  const groupById = Object.fromEntries(cachedStudentGroups.map(g => [g.id, g]));
+  const studentById = Object.fromEntries(cachedGroupStudents.map(s => [s.id, s]));
+  const rows = [["የቡድን ስም", "የተማሪ ቁጥር", "የተማሪ ስም", "ከፍተኛ ብዛት", "ሁኔታ"]];
+  cachedGroupMembers.forEach(m => {
+    const g = groupById[m.group_id], st = studentById[m.student_id];
+    if (g && st) rows.push([g.name, st.student_no, st.full_name, g.max_students || 40, g.is_active ? "ንቁ" : "ቦዝኗል"]);
+  });
+  const csv = "\uFEFF" + rows.map(row => row.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "nabawiya-group-report.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function printGroupReport() {
+  if (currentRole !== "admin") return;
+  const groupById = Object.fromEntries(cachedStudentGroups.map(g => [g.id, g]));
+  const studentById = Object.fromEntries(cachedGroupStudents.map(s => [s.id, s]));
+  const rows = cachedGroupMembers.map(m => {
+    const g = groupById[m.group_id], st = studentById[m.student_id];
+    return g && st ? `<tr><td>${escapeGroupHTML(g.name)}</td><td>${escapeGroupHTML(st.student_no)}</td><td>${escapeGroupHTML(st.full_name)}</td><td>${g.is_active ? "ንቁ" : "ቦዝኗል"}</td></tr>` : "";
+  }).join("");
+  const w = window.open("", "_blank");
+  if (!w) return alert("የPrint መስኮቱ አልተከፈተም። የBrowser pop-up ፈቃድ ይፍቀዱ።");
+  w.document.write(`<!doctype html><html lang="am"><meta charset="utf-8"><title>የቡድን ሪፖርት</title>
+  <style>body{font-family:Arial,sans-serif;padding:24px}h2{text-align:center}table{width:100%;border-collapse:collapse}th,td{border:1px solid #777;padding:8px;text-align:left}th{background:#eee}</style>
+  <h2>መድረሳ አል-ነበዊያ — የቡድን ሪፖርት</h2>
+  <table><thead><tr><th>ቡድን</th><th>የተማሪ ቁጥር</th><th>የተማሪ ስም</th><th>ሁኔታ</th></tr></thead><tbody>${rows}</tbody></table>
+  <script>window.onload=()=>window.print()<\/script></html>`);
+  w.document.close();
+}
+
+
 </script>
 
 </body>
