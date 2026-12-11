@@ -635,6 +635,20 @@ document.addEventListener("DOMContentLoaded", function(){
 });
 </script>
 
+
+<style>
+.public-gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:18px 0}
+.public-gallery-card{margin:0;background:#fff;border:1px solid #dce7f4;border-radius:12px;overflow:hidden;box-shadow:0 3px 12px rgba(0,0,0,.08)}
+.public-gallery-card img{display:block;width:100%;height:190px;object-fit:cover}
+.public-gallery-card figcaption{padding:10px;font-weight:700}
+.gallery-admin-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;border-bottom:1px solid #e1e8f0}
+.gallery-admin-row span{overflow-wrap:anywhere}
+.gallery-admin-row button{flex-shrink:0;background:#a52a2a}
+#publicContentManagement textarea{min-height:220px;line-height:1.7}
+.public-content-body p{white-space:pre-wrap;line-height:1.9}
+#publicContentManagement hr{margin:24px 0;border:0;border-top:1px solid #dce7f4}
+</style>
+
 </head>
 
 <body>
@@ -711,7 +725,8 @@ document.addEventListener("DOMContentLoaded", function(){
     <section id="publicGallery" style="display:none">
       <h2>🖼️ የፎቶ ማዕከል</h2>
       <p>የመድረሳው እንቅስቃሴዎችንና የትምህርት አካባቢውን የሚያሳዩ ፎቶዎች እዚህ ይቀርባሉ።</p>
-      <div class="public-links">
+      <div id="publicGalleryItems" class="public-gallery-grid"></div>
+      <div id="publicGalleryPlaceholders" class="public-links">
         <div><span>📖</span><b>የቁርአን ትምህርት</b><small>የትምህርት ክፍል ፎቶዎች እዚህ ይጨመራሉ</small></div>
         <div><span>🏫</span><b>የመድረሳው ግቢ</b><small>የግቢና የመማሪያ ክፍሎች ፎቶዎች</small></div>
         <div><span>🎓</span><b>የተማሪዎች ሥነ-ሥርዓት</b><small>የሽልማትና የምርቃት ፎቶዎች</small></div>
@@ -769,6 +784,8 @@ function showPublicPage(pageId){
     ["publicRules","publicGallery","publicMission","publicHistory"].forEach(id=>{
       document.getElementById(id).style.display=id===pageId?"block":"none";
     });
+    if (pageId === "publicGallery") loadPublicGallery();
+    if (["publicRules","publicMission","publicHistory"].includes(pageId)) loadPublicInfoContent(pageId);
   }
   window.scrollTo(0,0);
 }
@@ -833,6 +850,11 @@ function showPublicPage(pageId){
     </details>
 
 
+
+    <details class="menu-group" id="publicContentMenuGroup" style="display:none">
+      <summary><span>🏫</span> 8. የመድረሳው መረጃ</summary>
+      <a href="#publicContentManagement" onclick="showSection('publicContentManagement'); return false;">✏️ ይዘትና ፎቶ ማስተዳደር</a>
+    </details>
 
     <details class="menu-group">
       <summary><span>⚙️</span> 9. ሴቲንግ</summary>
@@ -1440,6 +1462,32 @@ function showPublicPage(pageId){
   <p id="debtReportMessage"></p>
   </section>
   
+  <section id="publicContentManagement" style="display:none">
+    <h2>🏫 የመድረሳው መረጃ አስተዳደር</h2>
+    <p>ይህ ገጽ Admin ብቻ የሚጠቀምበት ነው። የሚያስቀምጡት ጽሑፍና ፎቶ በሕዝብ መነሻ ገጽ ላይ ይታያል።</p>
+    <label for="publicContentCategory">የሚያስተካክሉት ይዘት</label>
+    <select id="publicContentCategory" onchange="loadPublicContentEditor()">
+      <option value="rules">የመድረሳው ሕግና ደንብ</option>
+      <option value="mission">ራዕይና ተልዕኮ</option>
+      <option value="history">የመድረሳው ታሪክ</option>
+    </select>
+    <label for="publicContentTitle">ርዕስ</label>
+    <input id="publicContentTitle" type="text" placeholder="የይዘቱ ርዕስ">
+    <label for="publicContentBody">ይዘት</label>
+    <textarea id="publicContentBody" rows="10" placeholder="ጽሑፉን እዚህ ያስገቡ። አዲስ መስመር ለመጀመር Enter ይጠቀሙ።"></textarea>
+    <button type="button" onclick="savePublicContent()">💾 ይዘቱን አስቀምጥ</button>
+    <p id="publicContentAdminMessage" role="status"></p>
+    <hr>
+    <h3>🖼️ ፎቶ መጫን</h3>
+    <label for="publicGalleryCaption">የፎቶው መግለጫ</label>
+    <input id="publicGalleryCaption" type="text" placeholder="ለምሳሌ፦ የመድረሳው የትምህርት ክፍል">
+    <label for="publicGalleryFile">ፎቶ ይምረጡ (JPG, PNG, WebP — እስከ 5MB)</label>
+    <input id="publicGalleryFile" type="file" accept="image/jpeg,image/png,image/webp">
+    <button type="button" onclick="uploadPublicGalleryPhoto()">⬆️ ፎቶውን ጫን</button>
+    <p id="publicGalleryAdminMessage" role="status"></p>
+    <h3>የተጫኑ ፎቶዎች</h3>
+    <div id="publicGalleryAdminList"></div>
+  </section>
 </main>
 
 <div id="resetBox">
@@ -1544,6 +1592,181 @@ function formatEthiopianDate(dateString) {
     p.year;
   }
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const PUBLIC_CONTENT_DEFAULTS = {
+  rules: { title: "የመድረሳው መተዳደሪያ ሕግና ደንብ" },
+  mission: { title: "ዓላማና ተልዕኮ" },
+  history: { title: "የመድረሳው ታሪክ" }
+};
+
+function publicContentCategoryForPage(pageId) {
+  return ({ publicRules: "rules", publicMission: "mission", publicHistory: "history" })[pageId];
+}
+
+function appendPublicText(container, value) {
+  const text = String(value || "");
+  text.split(/\r?\n/).forEach(line => {
+    const p = document.createElement("p");
+    p.textContent = line || "\u00a0";
+    container.appendChild(p);
+  });
+}
+
+async function loadPublicInfoContent(pageId) {
+  const category = publicContentCategoryForPage(pageId);
+  if (!category) return;
+  try {
+    const { data, error } = await db.from("madrasa_public_content")
+      .select("category,title,body").eq("category", category).maybeSingle();
+    if (error) throw error;
+    if (!data) return; // ዳታቤዝ ውስጥ ካልተቀመጠ የቀድሞው ይዘት ይቀጥላል።
+    const section = document.getElementById(pageId);
+    if (!section) return;
+    const heading = section.querySelector("h2");
+    section.replaceChildren();
+    if (heading) {
+      heading.textContent = data.title || PUBLIC_CONTENT_DEFAULTS[category].title;
+      section.appendChild(heading);
+    }
+    const body = document.createElement("div");
+    body.className = "public-content-body";
+    appendPublicText(body, data.body);
+    section.appendChild(body);
+  } catch (error) {
+    console.error("Public content load error:", error);
+  }
+}
+
+async function loadPublicContentEditor() {
+  if (currentRole !== "admin") return;
+  const category = document.getElementById("publicContentCategory")?.value;
+  if (!category) return;
+  const message = document.getElementById("publicContentAdminMessage");
+  if (message) message.textContent = "ይዘቱን በማምጣት ላይ...";
+  try {
+    const { data, error } = await db.from("madrasa_public_content")
+      .select("title,body").eq("category", category).maybeSingle();
+    if (error) throw error;
+    document.getElementById("publicContentTitle").value =
+      data?.title || PUBLIC_CONTENT_DEFAULTS[category].title;
+    document.getElementById("publicContentBody").value = data?.body || "";
+    if (message) message.textContent = data ? "ይዘቱ ተጭኗል።" : "አዲስ ይዘት ማስገባት ይችላሉ።";
+  } catch (error) {
+    if (message) message.textContent = "ይዘት ማምጣት አልተቻለም፦ " + error.message;
+  }
+}
+
+async function savePublicContent() {
+  if (currentRole !== "admin") return alert("ይህን ክፍል Admin ብቻ መጠቀም ይችላል።");
+  const category = document.getElementById("publicContentCategory").value;
+  const title = document.getElementById("publicContentTitle").value.trim();
+  const body = document.getElementById("publicContentBody").value.trim();
+  const message = document.getElementById("publicContentAdminMessage");
+  if (!title || !body) { message.textContent = "ርዕስና ይዘት ሁለቱንም ያስገቡ።"; return; }
+  try {
+    const { data: { user }, error: userError } = await db.auth.getUser();
+    if (userError || !user) throw userError || new Error("Admin መለያ አልተገኘም።");
+    const { error } = await db.from("madrasa_public_content").upsert({
+      category, title, body, updated_at: new Date().toISOString(), updated_by: user.id
+    }, { onConflict: "category" });
+    if (error) throw error;
+    message.textContent = "ይዘቱ በተሳካ ሁኔታ ተቀምጧል።";
+    const pageId = ({ rules: "publicRules", mission: "publicMission", history: "publicHistory" })[category];
+    await loadPublicInfoContent(pageId);
+  } catch (error) {
+    message.textContent = "ማስቀመጥ አልተቻለም፦ " + error.message;
+  }
+}
+
+async function loadPublicGallery() {
+  const box = document.getElementById("publicGalleryItems");
+  if (!box) return;
+  try {
+    const { data, error } = await db.from("madrasa_gallery")
+      .select("id,caption,image_path,created_at").order("created_at", { ascending: false });
+    if (error) throw error;
+    box.replaceChildren();
+    const placeholders = document.getElementById("publicGalleryPlaceholders");
+    if (placeholders) placeholders.style.display = data?.length ? "none" : "";
+    for (const item of (data || [])) {
+      const { data: urlData } = db.storage.from("madrasa-public-gallery").getPublicUrl(item.image_path);
+      const card = document.createElement("figure");
+      card.className = "public-gallery-card";
+      const img = document.createElement("img");
+      img.src = urlData.publicUrl; img.alt = item.caption || "የመድረሳው ፎቶ";
+      const caption = document.createElement("figcaption");
+      caption.textContent = item.caption || "የመድረሳው ፎቶ";
+      card.append(img, caption); box.appendChild(card);
+    }
+  } catch (error) { console.error("Gallery load error:", error); }
+}
+
+async function uploadPublicGalleryPhoto() {
+  if (currentRole !== "admin") return alert("ፎቶ መጫን Admin ብቻ ይችላል።");
+  const input = document.getElementById("publicGalleryFile");
+  const file = input.files?.[0];
+  const message = document.getElementById("publicGalleryAdminMessage");
+  const caption = document.getElementById("publicGalleryCaption").value.trim();
+  if (!file) { message.textContent = "መጀመሪያ ፎቶ ይምረጡ።"; return; }
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    message.textContent = "JPG፣ PNG ወይም WebP ፎቶ ብቻ ይጠቀሙ።"; return;
+  }
+  if (file.size > 5 * 1024 * 1024) { message.textContent = "ፎቶው ከ5MB መብለጥ የለበትም።"; return; }
+  const path = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+  try {
+    message.textContent = "ፎቶውን በመጫን ላይ...";
+    const { error: uploadError } = await db.storage.from("madrasa-public-gallery")
+      .upload(path, file, { contentType: file.type, upsert: false });
+    if (uploadError) throw uploadError;
+    const { data: { user } } = await db.auth.getUser();
+    const { error: insertError } = await db.from("madrasa_gallery").insert({
+      caption, image_path: path, created_by: user?.id || null
+    });
+    if (insertError) {
+      await db.storage.from("madrasa-public-gallery").remove([path]);
+      throw insertError;
+    }
+    input.value = ""; document.getElementById("publicGalleryCaption").value = "";
+    message.textContent = "ፎቶው ተጭኗል።";
+    await loadPublicGalleryAdmin(); await loadPublicGallery();
+  } catch (error) { message.textContent = "ፎቶ መጫን አልተቻለም፦ " + error.message; }
+}
+
+async function loadPublicGalleryAdmin() {
+  if (currentRole !== "admin") return;
+  const box = document.getElementById("publicGalleryAdminList");
+  if (!box) return;
+  box.textContent = "ፎቶዎችን በማምጣት ላይ...";
+  try {
+    const { data, error } = await db.from("madrasa_gallery")
+      .select("id,caption,image_path").order("created_at", { ascending: false });
+    if (error) throw error;
+    box.replaceChildren();
+    if (!data?.length) { box.textContent = "ገና ፎቶ አልተጫነም።"; return; }
+    data.forEach(item => {
+      const row = document.createElement("div"); row.className = "gallery-admin-row";
+      const label = document.createElement("span"); label.textContent = item.caption || item.image_path;
+      const button = document.createElement("button"); button.type = "button";
+      button.textContent = "🗑️ አጥፋ";
+      button.addEventListener("click", () => deletePublicGalleryPhoto(item.id, item.image_path));
+      row.append(label, button); box.appendChild(row);
+    });
+  } catch (error) { box.textContent = "ፎቶዎችን ማምጣት አልተቻለም፦ " + error.message; }
+}
+
+async function deletePublicGalleryPhoto(id, path) {
+  if (currentRole !== "admin") return alert("ፎቶ ማጥፋት Admin ብቻ ይችላል።");
+  if (!confirm("ይህን ፎቶ ማጥፋት ይፈልጋሉ?")) return;
+  const message = document.getElementById("publicGalleryAdminMessage");
+  try {
+    const { error: rowError } = await db.from("madrasa_gallery").delete().eq("id", id);
+    if (rowError) throw rowError;
+    const { error: fileError } = await db.storage.from("madrasa-public-gallery").remove([path]);
+    if (fileError) console.warn("Storage delete warning:", fileError.message);
+    message.textContent = "ፎቶው ተሰርዟል።";
+    await loadPublicGalleryAdmin(); await loadPublicGallery();
+  } catch (error) { message.textContent = "ፎቶ ማጥፋት አልተቻለም፦ " + error.message; }
+}
 
 let currentRole = null;
 
@@ -1667,6 +1890,8 @@ if (feeCard) {
 
   const groupLink = document.getElementById("groupManagementLink");
   if (groupLink) groupLink.style.display = currentRole === "admin" ? "block" : "none";
+  const publicContentMenu = document.getElementById("publicContentMenuGroup");
+  if (publicContentMenu) publicContentMenu.style.display = currentRole === "admin" ? "" : "none";
 
   await loadStudents();
 
@@ -1688,7 +1913,7 @@ if (currentRole === "admin") {
   if (button) button.setAttribute("aria-expanded", opening ? "true" : "false");
   }
   function showSection(sectionId) {
-  const adminOnlySections = ["groupManagement","teacherManagement","messageCenter","notificationCenter","systemSettings"];
+  const adminOnlySections = ["groupManagement","teacherManagement","messageCenter","notificationCenter","systemSettings","publicContentManagement"];
   if (adminOnlySections.includes(sectionId) && currentRole !== "admin") {
     alert("ይህን ክፍል Admin ብቻ መጠቀም ይችላል።");
     return;
